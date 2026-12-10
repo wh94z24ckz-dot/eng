@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wordlist 3: Quiz & Fill-in-the-Blank Trainer (EN ↔ PL)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.26s ease-in-out;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Exact Count Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white font-black text-lg shadow-md shadow-indigo-500/20">
+          3
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-extrabold text-sm sm:text-base tracking-tight">Wordlist 3: Quiz &amp; Luki (EN ↔ PL)</h1>
+            <span id="dbVerifyBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              120 / 120 słówek
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Quiz ABCD + Uzupełnianie luk + Ścieżka Od Zera + Fiszki</p>
+        </div>
+      </div>
+
+      <!-- XP, Streak, Mastery & Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Streak & XP -->
+        <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80 text-xs font-extrabold">
+          <span title="Aktualna seria" class="flex items-center gap-1 text-amber-600 dark:text-amber-400">
+            🔥 <span id="headerStreakText">0</span>
+          </span>
+          <span class="text-slate-300 dark:text-slate-600">|</span>
+          <span title="Punkty doświadczenia" class="flex items-center gap-1 text-indigo-600 dark:text-indigo-400">
+            ⚡ <span id="headerXpText">0 XP</span>
+          </span>
+        </div>
+
+        <!-- Global Mastery Progress -->
+        <div class="bg-slate-100 dark:bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700/80">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold">
+            <span class="text-emerald-600 dark:text-emerald-400" id="headerMasteredText">0 / 120</span>
+            <span class="text-slate-400" id="headerPercentText">0%</span>
+          </div>
+          <div class="w-20 sm:w-28 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mt-1">
+            <div id="headerProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Auto-Audio Toggle -->
+        <button id="autoAudioToggleBtn" title="Automatyczna wymowa" class="px-2.5 py-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold transition flex items-center gap-1">
+          <span id="autoAudioIcon">🔊</span>
+          <span class="hidden md:inline">Auto</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" aria-label="Przełącz motyw" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <!-- Reset Modal Button -->
+        <button id="openResetBtn" aria-label="Resetuj postęp" title="Resetuj postęp" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 dark:bg-slate-800 dark:hover:bg-rose-950/60 text-slate-600 hover:text-rose-600 dark:text-slate-300 dark:hover:text-rose-400 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary 4 Navigation Tabs -->
+    <div id="mainNavBar" class="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="trainer" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+        <span>⚡</span> Trening Quiz &amp; Luki
+      </button>
+      <button data-tab="roadmap" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+        <span>🎯</span> Od Zera (12 Lekcji)
+      </button>
+      <button data-tab="flashmatch" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+        <span>🃏</span> Fiszki &amp; Pary
+      </button>
+      <button data-tab="dictionary" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+        <span>📖</span> Lista 120 &amp; Błędy
+        <span id="mistakesCountBadge" class="px-2 py-0.5 rounded-full text-[11px] bg-rose-500/20 text-rose-600 dark:text-rose-300">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 flex flex-col">
+
+    <!-- ==================== TAB 1: HERO QUIZ & FILL-IN-THE-BLANK TRAINER ==================== -->
+    <section id="view-trainer" class="tab-view flex-1 flex flex-col max-w-3xl w-full mx-auto space-y-4">
+
+      <!-- Control & Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <!-- Row 1: Sub-mode Selector -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl">
+          <button data-submode="MIX" class="trainer-submode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm">
+            🔄 Mix: Quiz + Luki
+          </button>
+          <button data-submode="QUIZ" class="trainer-submode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            🅰️ Tylko Quiz ABCD
+          </button>
+          <button data-submode="GAP" class="trainer-submode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            ✍️ Tylko Uzupełnianie Luk
+          </button>
+        </div>
+
+        <!-- Row 2: Scope Filter, Direction / Gap Type, & Restart -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <!-- Scope Filter -->
+            <select id="trainerScopeFilter" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-semibold focus:outline-none">
+              <option value="ALL">Zakres: Wszystkie (120)</option>
+              <option value="MISTAKES">⚠️ Tylko trudne / błędy</option>
+              <option value="UNMASTERED">🌱 Nieopanowane (Pudełko 0–3)</option>
+              <optgroup label="Działy z podręcznika">
+                <option value="SEC:Vocabulary">Vocabulary (49)</option>
+                <option value="SEC:Grammar 1">Grammar 1 (3)</option>
+                <option value="SEC:Listening and vocabulary">Listening and vocabulary (14)</option>
+                <option value="SEC:Grammar 2">Grammar 2 (2)</option>
+                <option value="SEC:Reading and vocabulary">Reading and vocabulary (30)</option>
+                <option value="SEC:Speaking">Speaking (18)</option>
+                <option value="SEC:Writing">Writing (4)</option>
+              </optgroup>
+              <optgroup label="Mikro-lekcje (po 10 słów)">
+                <option value="LES:1">Lekcja 1 (1–10)</option>
+                <option value="LES:2">Lekcja 2 (11–20)</option>
+                <option value="LES:3">Lekcja 3 (21–30)</option>
+                <option value="LES:4">Lekcja 4 (31–40)</option>
+                <option value="LES:5">Lekcja 5 (41–50)</option>
+                <option value="LES:6">Lekcja 6 (51–60)</option>
+                <option value="LES:7">Lekcja 7 (61–70)</option>
+                <option value="LES:8">Lekcja 8 (71–80)</option>
+                <option value="LES:9">Lekcja 9 (81–90)</option>
+                <option value="LES:10">Lekcja 10 (91–100)</option>
+                <option value="LES:11">Lekcja 11 (101–110)</option>
+                <option value="LES:12">Lekcja 12 (111–120)</option>
+              </optgroup>
+            </select>
+
+            <!-- Quiz Direction / Gap Style Selector -->
+            <select id="trainerStyleFilter" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-semibold focus:outline-none">
+              <option value="MIXED">Tryb: Mieszany (EN↔PL + Zdania)</option>
+              <option value="EN_PL">Quiz: Angielski → Polski</option>
+              <option value="PL_EN">Quiz: Polski → Angielski</option>
+              <option value="CLOZE">Luki: Zdanie z luką (Context)</option>
+              <option value="TRANSLATE_GAP">Luki: Tłumaczenie PL → EN</option>
+            </select>
+          </div>
+
+          <button id="trainerRestartBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-1.5">
+            <span>🔀</span> Nowa pula
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Trainer Card -->
+      <div id="trainerCard" class="flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl shadow-slate-200/40 dark:shadow-black/40">
+
+        <!-- Card Top Meta -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            <span id="trainerTaskBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+              ETAP 1: QUIZ ABCD
+            </span>
+            <span id="trainerSectionTag" class="text-xs font-semibold text-slate-400">
+              Vocabulary • #1
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-bold text-slate-400">
+            <span id="trainerBoxTag" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">Pudełko 0</span>
+            <span id="trainerQueueInfo">W puli: 120</span>
+          </div>
+        </div>
+
+        <!-- === SUB-VIEW A: QUIZ ABCD INTERFACE === -->
+        <div id="trainerQuizBody" class="my-auto py-5 space-y-6">
+          <div class="text-center space-y-2">
+            <p id="tQuizPromptLabel" class="text-xs uppercase tracking-wider text-slate-400 font-bold">
+              Wybierz poprawne znaczenie po polsku:
+            </p>
+            <div class="flex items-center justify-center gap-2.5">
+              <h2 id="tQuizQuestionText" class="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+                advance
+              </h2>
+              <button id="tQuizSpeakBtn" type="button" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 transition" title="Posłuchaj wymowy">
+                🔊
+              </button>
+            </div>
+            <p id="tQuizIpaText" class="font-mono text-sm text-indigo-600 dark:text-indigo-400">/ədˈvɑːns/</p>
+          </div>
+
+          <div id="tQuizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 4 ABCD buttons injected dynamically -->
+          </div>
+        </div>
+
+        <!-- === SUB-VIEW B: FILL-IN-THE-BLANK (LUKI) INTERFACE === -->
+        <div id="trainerGapBody" class="hidden my-auto py-5 space-y-5">
+          <div class="text-center space-y-3">
+            <p id="tGapInstruction" class="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-extrabold">
+              Uzupełnij lukę brakującym słowem / zwrotem po angielsku:
+            </p>
+
+            <!-- Context Cloze Sentence Box -->
+            <div id="tGapSentenceBox" class="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-base sm:text-xl font-bold leading-relaxed text-slate-800 dark:text-slate-100">
+              She asked her manager for a salary <span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 font-mono">_____</span> before payday.
+            </div>
+
+            <!-- Polish Meaning Cue -->
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25">
+              <span class="text-xs font-bold uppercase text-amber-600 dark:text-amber-400">Znaczenie PL:</span>
+              <span id="tGapPlMeaning" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+                zaliczka, awans; awansować
+              </span>
+            </div>
+
+            <!-- Blueprint Slots & IPA -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <div id="tGapLetterSlots" class="font-mono text-sm sm:text-base tracking-widest text-indigo-600 dark:text-indigo-400 bg-slate-100 dark:bg-slate-950 py-1.5 px-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                a _ _ _ _ _ _
+              </div>
+              <span id="tGapIpaHint" class="hidden font-mono text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+                /ədˈvɑːns/
+              </span>
+            </div>
+
+            <p id="tGapMemoryTip" class="hidden text-xs text-amber-700 dark:text-amber-300 max-w-lg mx-auto bg-amber-500/10 p-3 rounded-xl">
+              💡 Wskazówka
+            </p>
+          </div>
+
+          <form id="tGapForm" class="space-y-3 max-w-xl mx-auto w-full">
+            <input
+              type="text"
+              id="tGapInput"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Wpisz brakujące słowo po angielsku..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-lg font-bold text-center transition"
+            />
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" id="tGapRevealLetterBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+                💡 Odkryj literę
+              </button>
+              <button type="button" id="tGapShowIpaBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+                🗣️ Wymowa / IPA
+              </button>
+              <button type="button" id="tGapGiveUpBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-xs font-bold transition">
+                👁️ Pokaż odpowiedź
+              </button>
+              <button type="submit" id="tGapCheckBtn" class="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-extrabold shadow-md transition">
+                Sprawdź lukę (Enter)
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Unified Instant Feedback Footer -->
+        <div id="trainerFeedbackBar" class="hidden pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3 animate-pop">
+          <div id="trainerFeedbackBanner" class="p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <p id="trainerFeedbackTitle" class="font-extrabold text-sm sm:text-base"></p>
+              <p id="trainerFeedbackDetail" class="text-xs sm:text-sm opacity-90"></p>
+              <p id="trainerFeedbackSentence" class="text-xs italic opacity-80"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" id="trainerFeedbackSpeakBtn" class="p-2.5 rounded-xl bg-white/20 hover:bg-white/30 font-bold text-sm" title="Posłuchaj">
+                🔊
+              </button>
+              <button type="button" id="trainerNextBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-md transition">
+                Następne →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Pool State (e.g. when "Mistakes only" has 0 mistakes) -->
+      <div id="trainerEmptyPool" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-4">
+        <div class="text-4xl">🎉</div>
+        <h3 class="text-xl font-extrabold">Brak słówek w wybranym filtrze!</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          Nie masz obecnie żadnych błędnych słówek lub ukończyłeś tę pulę. Przełącz zakres na „Wszystkie (120)”.
+        </p>
+        <button id="trainerResetFilterBtn" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition">
+          Ćwicz wszystkie 120 słówek
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ŚCIEŻKA OD ZERA (12 MICRO-LESSONS) ==================== -->
+    <section id="view-roadmap" class="tab-view hidden space-y-6">
+      <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-6 sm:p-8 shadow-xl shadow-indigo-900/20 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-sm">
+            NAUKA OD ZERA • 12 LEKCJI × 10 SŁÓW
+          </span>
+          <h2 id="heroLessonTitle" class="text-2xl sm:text-3xl font-black tracking-tight">
+            Lekcja 1: Podstawy kariery i awansu
+          </h2>
+          <p id="heroLessonDesc" class="text-sm text-indigo-100 leading-relaxed">
+            Każda lekcja prowadzi Cię za rękę przez 4 etapy: 1. Poznaj ze wskazówką → 2. Quiz ABCD → 3. Dopasuj pary → 4. Uzupełnij luki i wpisz z pamięci.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 shrink-0">
+          <button id="heroStartBtn" class="px-6 py-3.5 rounded-2xl bg-white text-indigo-700 hover:bg-indigo-50 font-extrabold text-sm sm:text-base shadow-lg transition flex items-center justify-center gap-2">
+            <span>▶</span> <span id="heroStartBtnText">Rozpocznij Lekcję 1</span>
+          </button>
+          <p id="heroSubStats" class="text-xs text-center text-indigo-200 font-medium">
+            Ukończono 0 z 12 lekcji
+          </p>
+        </div>
+      </div>
+
+      <div id="lessonsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-8">
+        <!-- 12 Lessons rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== GUIDED 4-STEP LESSON ENGINE (SUB-VIEW OF OD ZERA) ==================== -->
+    <section id="view-lesson" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto">
+      <div class="mb-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="exitLessonBtn" class="px-3 py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <span>✕</span> Przerwij lekcję
+          </button>
+          <span id="lessonHeaderTitle" class="text-xs sm:text-sm font-extrabold text-indigo-600 dark:text-indigo-400">
+            Lekcja 1 / 12
+          </span>
+          <span id="lessonStageIndicator" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800">
+            Krok 1 z 4
+          </span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5">
+          <div id="stepPill-1" class="h-2 rounded-full bg-indigo-600 transition-all"></div>
+          <div id="stepPill-2" class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-all"></div>
+          <div id="stepPill-3" class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-all"></div>
+          <div id="stepPill-4" class="h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-all"></div>
+        </div>
+        <div class="flex justify-between text-[11px] font-semibold text-slate-400 px-0.5">
+          <span id="stepLabel-1" class="text-indigo-600 dark:text-indigo-400">1. Poznaj</span>
+          <span id="stepLabel-2">2. Quiz ABCD</span>
+          <span id="stepLabel-3">3. Dopasuj</span>
+          <span id="stepLabel-4">4. Uzupełnij luki</span>
+        </div>
+      </div>
+
+      <!-- STAGE 1: POZNAJ -->
+      <div id="stage-learn" class="lesson-stage flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl animate-pop">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <span id="learnSectionBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300">
+            Vocabulary
+          </span>
+          <span id="learnCounter" class="text-xs font-bold text-slate-400">
+            Nowe słowo 1 z 10
+          </span>
+        </div>
+
+        <div class="my-auto py-5 text-center space-y-4">
+          <div class="inline-flex items-center gap-3">
+            <h2 id="learnEnWord" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+              advance
+            </h2>
+            <button id="learnSpeakBtn" type="button" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 transition">
+              🔊
+            </button>
+          </div>
+          <p id="learnIpa" class="font-mono text-base text-indigo-600 dark:text-indigo-400">/ədˈvɑːns/</p>
+
+          <div class="max-w-md mx-auto">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1">Znaczenie po polsku</p>
+              <p id="learnPlWord" class="text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                zaliczka, awans; awansować
+              </p>
+            </div>
+          </div>
+
+          <div class="max-w-md mx-auto text-left p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60 text-xs sm:text-sm">
+            <span class="font-bold text-indigo-500">Przykład:</span> <span id="learnExampleSentence" class="italic"></span>
+          </div>
+
+          <div class="max-w-md mx-auto text-left p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-900 dark:text-amber-200">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">💡 Jak to zapamiętać:</p>
+            <p id="learnTipText" class="text-xs sm:text-sm leading-relaxed"></p>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <button id="learnPrevBtn" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition">
+            ← Wstecz
+          </button>
+          <button id="learnNextBtn" class="flex-1 py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm sm:text-base font-extrabold shadow-lg transition">
+            Rozumiem, dalej →
+          </button>
+        </div>
+      </div>
+
+      <!-- STAGE 2: QUIZ ABCD -->
+      <div id="stage-recognize" class="lesson-stage hidden flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300">
+            KROK 2: QUIZ ABCD
+          </span>
+          <span id="recogRemaining" class="text-xs font-bold text-slate-400">Pozostało: 10</span>
+        </div>
+
+        <div class="my-6 text-center space-y-2">
+          <p id="recogPromptLabel" class="text-xs uppercase tracking-wider text-slate-400 font-bold">Co oznacza ten zwrot?</p>
+          <div class="flex items-center justify-center gap-2">
+            <h2 id="recogQuestion" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">advance</h2>
+            <button id="recogSpeakBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-indigo-500">🔊</button>
+          </div>
+          <p id="recogIpa" class="font-mono text-xs sm:text-sm text-indigo-500">/ədˈvɑːns/</p>
+        </div>
+
+        <div id="recogOptions" class="grid grid-cols-1 gap-2.5"></div>
+
+        <div id="recogFeedback" class="hidden mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 animate-pop">
+          <p id="recogFeedbackText" class="text-xs sm:text-sm font-bold"></p>
+          <button id="recogNextBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shrink-0">Dalej →</button>
+        </div>
+      </div>
+
+      <!-- STAGE 3: DOPASUJ -->
+      <div id="stage-match" class="lesson-stage hidden flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violet-600 dark:text-violet-300">KROK 3: DOPASUJ PARY</span>
+          <span id="lessonMatchRoundLabel" class="text-xs font-bold text-slate-400">Runda 1 z 2 (5 par)</span>
+        </div>
+        <div id="lessonMatchGrid" class="grid grid-cols-2 gap-2.5 my-auto"></div>
+      </div>
+
+      <!-- STAGE 4: UZUPEŁNIJ LUKI & WPISZ Z PAMIĘCI -->
+      <div id="stage-recall" class="lesson-stage hidden flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">
+            KROK 4: UZUPEŁNIJ LUKĘ
+          </span>
+          <span id="recallRemaining" class="text-xs font-bold text-slate-400">Pozostało: 10</span>
+        </div>
+
+        <div class="my-5 text-center space-y-3">
+          <div id="recallSentenceBox" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm sm:text-lg font-bold"></div>
+          <h2 id="recallPlPrompt" class="text-lg sm:text-xl font-extrabold text-emerald-600 dark:text-emerald-400"></h2>
+          <div id="recallMaskSlots" class="font-mono text-sm sm:text-base tracking-widest text-indigo-600 dark:text-indigo-400 bg-slate-100 dark:bg-slate-950 py-2 px-4 rounded-xl inline-block">
+            _ _ _ _ _ _ _
+          </div>
+          <p id="recallMnemonicHint" class="hidden text-xs text-amber-600 dark:text-amber-400 max-w-md mx-auto"></p>
+        </div>
+
+        <form id="recallForm" class="space-y-4">
+          <input
+            type="text"
+            id="recallInput"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="Wpisz brakujące słowo po angielsku..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-lg font-bold text-center transition"
+          />
+
+          <div id="recallResultBox" class="hidden p-4 rounded-2xl text-center animate-pop">
+            <p id="recallResultTitle" class="font-extrabold text-sm sm:text-base"></p>
+            <div class="flex items-center justify-center gap-2 mt-1">
+              <span id="recallCorrectWord" class="font-mono text-sm font-bold"></span>
+              <button type="button" id="recallSpeakBtn" class="p-1 rounded-lg bg-white/20 hover:bg-white/30">🔊</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <button type="button" id="recallHintLetterBtn" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+              💡 Odkryj literę
+            </button>
+            <button type="button" id="recallSkipShowBtn" class="px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
+              👁️ Pokaż
+            </button>
+            <button type="submit" id="recallSubmitBtn" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold shadow-md transition">
+              Sprawdź
+            </button>
+            <button type="button" id="recallNextBtn" class="hidden flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-md transition">
+              Dalej →
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STAGE 5: LESSON COMPLETE -->
+      <div id="stage-complete" class="lesson-stage hidden flex-1 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl animate-pop">
+        <div class="w-20 h-20 rounded-3xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-4xl mb-4">🏆</div>
+        <h2 id="completeTitle" class="text-2xl sm:text-3xl font-black mb-2">Lekcja 1 ukończona!</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6">
+          Zdobyłeś +100 XP! Wszystkie 10 słówek zostały awansowane. Możesz teraz przejść do kolejnej lekcji lub poćwiczyć w trybie Quiz &amp; Luki.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 w-full max-w-md">
+          <button id="completeBackRoadmapBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm transition">
+            Ścieżka lekcji
+          </button>
+          <button id="completeNextLessonBtn" class="flex-1 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-lg transition">
+            Następna lekcja →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: FISZKI & PARY (FLASHCARDS + MATCH GAME) ==================== -->
+    <section id="view-flashmatch" class="tab-view hidden flex-1 flex flex-col max-w-3xl w-full mx-auto space-y-4">
+      <!-- Switcher & Filter -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl">
+          <button data-fm="FLASH" class="fm-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white transition">
+            🃏 Fiszki 3D
+          </button>
+          <button data-fm="MATCH" class="fm-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 transition">
+            🧩 Dopasuj Pary (6 par)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select id="fmSectionFilter" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 font-semibold focus:outline-none">
+            <option value="ALL">Wszystkie działy (120)</option>
+            <option value="Vocabulary">Vocabulary (49)</option>
+            <option value="Grammar 1">Grammar 1 (3)</option>
+            <option value="Listening and vocabulary">Listening and vocabulary (14)</option>
+            <option value="Grammar 2">Grammar 2 (2)</option>
+            <option value="Reading and vocabulary">Reading and vocabulary (30)</option>
+            <option value="Speaking">Speaking (18)</option>
+            <option value="Writing">Writing (4)</option>
+          </select>
+          <button id="fmShuffleBtn" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+            🔀 Tasuj
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D FLASHCARD VIEW -->
+      <div id="fmFlashContainer" class="flex-1 flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-400 px-1">
+          <span id="fcCounter">Karta 1 z 120</span>
+          <button id="fcDirToggleBtn" class="px-3 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-500/20 transition">
+            Kierunek: EN → PL
+          </button>
+        </div>
+
+        <div id="flashcardWrapper" class="perspective-1000 cursor-pointer select-none min-h-[300px] sm:min-h-[340px] flex-1">
+          <div id="flashcardInner" class="relative w-full h-full min-h-[300px] sm:min-h-[340px] transform-style-3d">
+            <!-- FRONT -->
+            <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span id="fcFrontSection" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">Vocabulary</span>
+                <button type="button" id="fcFrontSpeakBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 text-indigo-500">🔊</button>
+              </div>
+              <div class="text-center space-y-2 my-auto">
+                <h3 id="fcFrontWord" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white">advance</h3>
+                <p id="fcFrontIpa" class="font-mono text-sm text-indigo-500">/ədˈvɑːns/</p>
+              </div>
+              <p class="text-center text-xs text-slate-400 font-medium">Kliknij kartę lub naciśnij Spację, aby odwrócić</p>
+            </div>
+
+            <!-- BACK -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-2 border-indigo-500/50 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/10 text-indigo-200">Tłumaczenie &amp; Przykład</span>
+                <button type="button" id="fcBackSpeakBtn" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">🔊</button>
+              </div>
+              <div class="text-center space-y-3 my-auto">
+                <h3 id="fcBackWord" class="text-2xl sm:text-3xl font-extrabold text-emerald-300">zaliczka, awans; awansować</h3>
+                <p id="fcBackSub" class="font-mono text-xs text-indigo-200"></p>
+                <p id="fcBackExample" class="text-xs sm:text-sm text-slate-200 italic max-w-md mx-auto bg-white/5 p-3 rounded-xl"></p>
+              </div>
+              <p class="text-center text-xs text-indigo-300/70">Oceń poniżej lub użyj strzałek ← / →</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button id="fcPrevBtn" class="py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 font-bold text-xs sm:text-sm transition">
+            ← Poprzednia
+          </button>
+          <button id="fcHardBtn" class="py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-600 dark:text-rose-300 font-extrabold text-xs sm:text-sm transition">
+            ❌ Powtórz
+          </button>
+          <button id="fcKnowBtn" class="py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 font-extrabold text-xs sm:text-sm transition">
+            ✅ Umiem!
+          </button>
+          <button id="fcNextBtn" class="py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 font-bold text-xs sm:text-sm transition">
+            Następna →
+          </button>
+        </div>
+      </div>
+
+      <!-- SPEED MATCH 6-PAIR VIEW -->
+      <div id="fmMatchContainer" class="hidden flex-1 flex flex-col justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-violet-500/15 text-violet-600 dark:text-violet-300">
+              ⏱️ <span id="fmTimerText">0.0s</span>
+            </span>
+            <span class="text-xs font-bold text-slate-400">
+              Rekord: <span id="fmBestTimeText">--</span>
+            </span>
+          </div>
+          <button id="fmNewRoundBtn" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+            Nowa runda
+          </button>
+        </div>
+
+        <div id="fmMatchGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-auto">
+          <!-- 12 tiles (6 pairs) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: LISTA 120 & BŁĘDY ==================== -->
+    <section id="view-dictionary" class="tab-view hidden flex-1 flex flex-col space-y-4">
+      <!-- Quick Mistakes Banner -->
+      <div id="mistakesBanner" class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-sm sm:text-base text-rose-700 dark:text-rose-300 flex items-center gap-2">
+            <span>⚠️</span> Baza trudnych słówek i błędów: <span id="mistakesBannerCount">0</span> słówek
+          </h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400">
+            Każde słowo, w którym pomylisz się w Quizie lub Uzupełnianiu luk, trafia tutaj automatycznie.
+          </p>
+        </div>
+        <button id="practiceMistakesQuickBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-sm shrink-0 transition">
+          ⚡ Ćwicz moje błędy teraz
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="dictSearchInput"
+            placeholder="Szukaj spośród 120 słówek (angielski, polski, IPA, zdanie)..."
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none text-sm transition"
+          />
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="dictSectionFilter" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2.5 font-semibold focus:outline-none">
+            <option value="ALL">Wszystkie działy (120)</option>
+            <option value="Vocabulary">Vocabulary (49)</option>
+            <option value="Grammar 1">Grammar 1 (3)</option>
+            <option value="Listening and vocabulary">Listening and vocabulary (14)</option>
+            <option value="Grammar 2">Grammar 2 (2)</option>
+            <option value="Reading and vocabulary">Reading and vocabulary (30)</option>
+            <option value="Speaking">Speaking (18)</option>
+            <option value="Writing">Writing (4)</option>
+          </select>
+          <select id="dictBoxFilter" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2.5 font-semibold focus:outline-none">
+            <option value="ALL">Status: Wszystkie</option>
+            <option value="MISTAKES">⚠️ Z błędami</option>
+            <option value="0">Nowe (Pudełko 0)</option>
+            <option value="1-3">W trakcie (Pudełko 1–3)</option>
+            <option value="4-5">Opanowane (Pudełko 4–5)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="dictListContainer" class="space-y-2.5 pb-10">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl animate-pop">
+      <h3 class="text-lg font-extrabold mb-2">Zresetować cały postęp?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        Wszystkie punkty XP, seria, historia błędów, ukończone lekcje oraz poziomy opanowania 120 słówek wrócą do zera.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancelResetBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition">
+          Anuluj
+        </button>
+        <button id="confirmResetBtn" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">
+          Tak, resetuj
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-bold">
+    Zapisano!
+  </div>
+
+  <script>
+    /**
+     * COMPLETE 120-WORD DATASET FROM UNIT 3 ("WORDLIST 3")
+     * Every single entry (1–120) includes:
+     * - id (1..120)
+     * - section (exact textbook header)
+     * - en (exact English word/phrase)
+     * - ipa (exact phonetic transcription)
+     * - pl (exact Polish translation)
+     * - gapSentence (natural B1/B2 English sentence with {blank} marker for Fill-in-the-Blank mode)
+     * - tip (Polish mnemonic / word-family breakdown)
+     */
+    const WORDLIST_120 = [
+      // === Section 1: Vocabulary (1–49) ===
+      { id: 1, section: "Vocabulary", en: "advance", ipa: "/ədˈvɑːns/", pl: "zaliczka, awans; awansować", gapSentence: "She asked her boss for a salary {blank} before her holiday.", tip: "Brzmi jak polski „awans”! Oznacza zarówno awans w pracy, jak i zaliczkę pieniężną." },
+      { id: 2, section: "Vocabulary", en: "advanced", ipa: "/ədˈvɑːnst/", pl: "zaawansowany, rozwinięty", gapSentence: "This software requires {blank} computer skills.", tip: "Przymiotnik od „advance” (końcówka -ed). Np. advanced level = poziom zaawansowany." },
+      { id: 3, section: "Vocabulary", en: "advancement", ipa: "/ədˈvɑːnsmənt/", pl: "awans, rozwój, postęp", gapSentence: "Hard work and loyalty often lead to rapid {blank} in our company.", tip: "Rzeczownik z końcówką -ment utworzony od „advance”." },
+      { id: 4, section: "Vocabulary", en: "be overworked", ipa: "/biː ˌəʊvəˈwɜː(r)kt/", pl: "być przepracowanym", gapSentence: "If you {blank} for months, you will quickly burn out.", tip: "Przedrostek „over-” (zbyt) + „worked” (spracowany) = być przepracowanym." },
+      { id: 5, section: "Vocabulary", en: "boost your transferable skills", ipa: "/ˌbuːst jɔː(r) trænsˈfɜːrəb(ə)l ˈskɪlz/", pl: "rozwijać uniwersalne umiejętności, które można wykorzystać w różnych dziedzinach", gapSentence: "Volunteering is a great way to {blank} before applying for your first job.", tip: "„Boost” = wzmocnić, „transferable skills” = umiejętności uniwersalne, które przeniesiesz do każdej branży." },
+      { id: 6, section: "Vocabulary", en: "career", ipa: "/kəˈrɪə(r)/", pl: "kariera zawodowa", gapSentence: "She decided to pursue a {blank} in international law.", tip: "Uwaga na pisownię: jedno „r”, ale podwójne „ee” (ca-r-ee-r)." },
+      { id: 7, section: "Vocabulary", en: "career advancement", ipa: "/kəˈrɪə(r) ədˌvɑːnsmənt/", pl: "rozwój kariery zawodowej", gapSentence: "Many young graduates choose large corporations for better {blank}.", tip: "Połączenie: career (kariera) + advancement (rozwój/awans)." },
+      { id: 8, section: "Vocabulary", en: "chance of promotion", ipa: "/ˌtʃɑːns əv prəˈməʊʃ(ə)n/", pl: "szansa na awans", gapSentence: "In a small family business, there is very little {blank}.", tip: "W pracy „promotion” zawsze oznacza AWANS (a nie promocję w sklepie)." },
+      { id: 9, section: "Vocabulary", en: "covering letter", ipa: "/ˈkʌv(ə)rɪŋ ˌletə(r)/", pl: "list motywacyjny", gapSentence: "Remember to attach a tailored {blank} when you email your CV.", tip: "Dosłownie „list okrywający” (cover) Twoje CV." },
+      { id: 10, section: "Vocabulary", en: "earnings", ipa: "/ˈɜː(r)nɪŋz/", pl: "zarobki", gapSentence: "Average {blank} in the IT sector have risen sharply this year.", tip: "Od „earn” (zarabiać) — zawsze w liczbie mnogiej z -s." },
+
+      { id: 11, section: "Vocabulary", en: "employ", ipa: "/ɪmˈplɔɪ/", pl: "zatrudniać", gapSentence: "The new factory will {blank} over three hundred local workers.", tip: "Baza całej rodziny słów! Employ = zatrudniać." },
+      { id: 12, section: "Vocabulary", en: "employability", ipa: "/ɪmˌplɔɪəˈbɪləti/", pl: "możliwości zatrudnienia", gapSentence: "Learning foreign languages significantly increases your {blank}.", tip: "Employ + ability (zdolność) = szanse na zatrudnienie." },
+      { id: 13, section: "Vocabulary", en: "employable", ipa: "/ɪmˈplɔɪəb(ə)l/", pl: "zdolny do pracy", gapSentence: "Practical internships make students much more {blank} after graduation.", tip: "Końcówka „-able” = taki, którego warto zatrudnić." },
+      { id: 14, section: "Vocabulary", en: "employee", ipa: "/ɪmˈplɔɪiː/", pl: "pracownik", gapSentence: "Every {blank} is entitled to twenty-six days of paid holiday.", tip: "Końcówka „-ee” = osoba zatrudniana (PRACOWNIK)." },
+      { id: 15, section: "Vocabulary", en: "employed", ipa: "/ɪmˈplɔɪd/", pl: "zatrudniony", gapSentence: "He has been {blank} as a graphic designer since 2022.", tip: "Przymiotnik z -ed: osoba mająca pracę (przeciwieństwo: unemployed)." },
+      { id: 16, section: "Vocabulary", en: "employer", ipa: "/ɪmˈplɔɪə(r)/", pl: "pracodawca", gapSentence: "A good {blank} always cares about the safety of their staff.", tip: "Końcówka „-er” = ten, kto zatrudnia (PRACODAWCA)." },
+      { id: 17, section: "Vocabulary", en: "employment", ipa: "/ɪmˈplɔɪmənt/", pl: "zatrudnienie", gapSentence: "It took her three months to find full-time {blank}.", tip: "Rzeczownik z -ment: zatrudnienie." },
+      { id: 18, section: "Vocabulary", en: "entrepreneur", ipa: "/ˌɒntrəprəˈnɜː(r)/", pl: "przedsiębiorca", gapSentence: "As a young {blank}, he started his first tech company at age twenty.", tip: "Podziel na sylaby: en-tre-pre-neur (przedsiębiorca)." },
+      { id: 19, section: "Vocabulary", en: "entrepreneurial", ipa: "/ˌɒntrəprəˈnɜːriəl/", pl: "przedsiębiorczy", gapSentence: "She has strong {blank} skills and loves launching new startups.", tip: "Przymiotnik od „entrepreneur” (dodajemy -ial)." },
+      { id: 20, section: "Vocabulary", en: "fare", ipa: "/feə(r)/", pl: "radzić sobie", gapSentence: "How did you {blank} during your first week at the new office?", tip: "Formalny czasownik oznaczający „radzić sobie / powodzić się”." },
+
+      { id: 21, section: "Vocabulary", en: "foster", ipa: "/ˈfɒstə(r)/", pl: "wspierać", gapSentence: "Good managers {blank} teamwork and open communication.", tip: "Pielęgnować i wspierać rozwój (np. foster innovation)." },
+      { id: 22, section: "Vocabulary", en: "gain hands-on knowledge", ipa: "/ˌɡeɪn hændzˌɒn ˈnɒlɪdʒ/", pl: "uzyskać praktyczną wiedzę", gapSentence: "Working in a real laboratory helps students {blank}.", tip: "„Hands-on” = dosłownie „ręce na czymś”, czyli wiedza praktyczna." },
+      { id: 23, section: "Vocabulary", en: "get a pension", ipa: "/ˌɡet ə ˈpenʃ(ə)n/", pl: "otrzymać emeryturę", gapSentence: "After working for forty years, my grandfather will finally {blank}.", tip: "Fałszywy przyjaciel! „Pension” to EMERYTURA, nie pensja." },
+      { id: 24, section: "Vocabulary", en: "hire", ipa: "/ˈhaɪə(r)/", pl: "zatrudniać", gapSentence: "Our department needs to {blank} two more software engineers.", tip: "Synonim „employ” (częsty w zwrocie: We're hiring!)." },
+      { id: 25, section: "Vocabulary", en: "job centre", ipa: "/ˈdʒɒb ˌsentə(r)/", pl: "biuro pośrednictwa pracy", gapSentence: "He registered at the local {blank} to check the latest vacancies.", tip: "Dosłownie „centrum pracy” — urząd pracy." },
+      { id: 26, section: "Vocabulary", en: "job market", ipa: "/ˈdʒɒb ˌmɑː(r)kɪt/", pl: "rynek pracy", gapSentence: "The {blank} is very competitive for inexperienced graduates.", tip: "Job (praca) + market (rynek) = rynek pracy." },
+      { id: 27, section: "Vocabulary", en: "job mobility", ipa: "/ˈdʒɒb məʊˌbɪləti/", pl: "mobilność zawodowa", gapSentence: "High {blank} allows workers to switch careers or relocate easily.", tip: "Łatwość zmiany pracy lub miejsca zamieszkania ze względów zawodowych." },
+      { id: 28, section: "Vocabulary", en: "know", ipa: "/nəʊ/", pl: "wiedzieć, umieć", gapSentence: "Do you {blank} how to use advanced spreadsheet formulas?", tip: "Niema litera „k” na początku! Rodzina: know → knowledge → knowledgeable." },
+      { id: 29, section: "Vocabulary", en: "knowledge", ipa: "/ˈnɒlɪdʒ/", pl: "wiedza, znajomość", gapSentence: "A thorough {blank} of English is essential for this position.", tip: "Pamiętaj o literze „d” przed „ge” (know-led-ge)." },
+      { id: 30, section: "Vocabulary", en: "knowledgeable", ipa: "/ˈnɒlɪdʒəb(ə)l/", pl: "obeznany, zorientowany, wykształcony", gapSentence: "The customer service representative was polite and very {blank}.", tip: "Knowledge + able = pełen wiedzy, dobrze zorientowany." },
+
+      { id: 31, section: "Vocabulary", en: "make a living", ipa: "/ˌmeɪk ə ˈlɪvɪŋ/", pl: "zarabiać na życie", gapSentence: "It is hard to {blank} as a freelance musician nowadays.", tip: "Dosłownie „robić życie” — zarabiać na utrzymanie." },
+      { id: 32, section: "Vocabulary", en: "participant", ipa: "/pɑː(r)ˈtɪsɪpənt/", pl: "uczestnik", gapSentence: "Each {blank} in the workshop received a printed certificate.", tip: "Końcówka -ant oznacza osobę (jak w „assistant”)." },
+      { id: 33, section: "Vocabulary", en: "participate", ipa: "/pɑː(r)ˈtɪsɪpeɪt/", pl: "uczestniczyć, brać udział", gapSentence: "All staff members are encouraged to {blank} in the training.", tip: "Łączy się z przyimkiem „in”: participate in sth." },
+      { id: 34, section: "Vocabulary", en: "participating", ipa: "/pɑː(r)ˈtɪsɪpətɪŋ/", pl: "uczestniczenie; biorący udział", gapSentence: "Thank you for {blank} in our annual employee survey.", tip: "Forma z końcówką -ing od „participate”." },
+      { id: 35, section: "Vocabulary", en: "participation", ipa: "/pɑː(r)ˌtɪsɪˈpeɪʃ(ə)n/", pl: "uczestnictwo, udział", gapSentence: "Active {blank} during team meetings is always appreciated.", tip: "Rzeczownik z końcówką -tion." },
+      { id: 36, section: "Vocabulary", en: "part-time job", ipa: "/ˌpɑː(r)tˌtaɪm ˈdʒɒb/", pl: "praca na pół etatu", gapSentence: "Many university students take a {blank} at weekends.", tip: "Part (część) + time (czas) = praca na niepełny etat." },
+      { id: 37, section: "Vocabulary", en: "pay rise", ipa: "/ˈpeɪ ˌraɪz/", pl: "podwyżka", gapSentence: "After exceeding his sales targets, Tom was given a generous {blank}.", tip: "Pay (płaca) + rise (wzrost) = podwyżka." },
+      { id: 38, section: "Vocabulary", en: "quit a job", ipa: "/ˌkwɪt ə ˈdʒɒb/", pl: "zrezygnować z pracy", gapSentence: "Never {blank} before you have another offer lined up.", tip: "„Quit” = rzucić / zrezygnować." },
+      { id: 39, section: "Vocabulary", en: "retire", ipa: "/rɪˈtaɪə(r)/", pl: "przejść na emeryturę", gapSentence: "Most people in this country {blank} at the age of sixty-five.", tip: "Zakończyć aktywność zawodową ze względu na wiek." },
+      { id: 40, section: "Vocabulary", en: "search for employment", ipa: "/ˌsɜː(r)tʃ fɔː(r) ɪmˈplɔɪmənt/", pl: "poszukiwanie pracy", gapSentence: "His {blank} ended happily when he signed a contract yesterday.", tip: "Search for (szukać) + employment (zatrudnienie)." },
+
+      { id: 41, section: "Vocabulary", en: "self-employed", ipa: "/ˌselfɪmˈplɔɪd/", pl: "samozatrudniony", gapSentence: "Being {blank} means you are your own boss, but you handle your own taxes.", tip: "Self (sam) + employed (zatrudniony)." },
+      { id: 42, section: "Vocabulary", en: "train", ipa: "/treɪn/", pl: "szkolić (się), trenować", gapSentence: "The company will {blank} all new recruits in customer handling.", tip: "Rodzina: train → trained → trainee → trainer → training." },
+      { id: 43, section: "Vocabulary", en: "trained", ipa: "/treɪnd/", pl: "wykwalifikowany, przeszkolony", gapSentence: "Only {blank} technicians are allowed to operate this machinery.", tip: "Przymiotnik z -ed: przeszkolony." },
+      { id: 44, section: "Vocabulary", en: "trainee", ipa: "/ˌtreɪˈniː/", pl: "praktykant, stażysta", gapSentence: "She started at the law firm as a {blank} before becoming a junior partner.", tip: "Końcówka „-ee” = osoba szkolona (stażysta)." },
+      { id: 45, section: "Vocabulary", en: "trainer", ipa: "/ˈtreɪnə(r)/", pl: "trener, szkoleniowiec", gapSentence: "The corporate {blank} explained how to use the new CRM system.", tip: "Końcówka „-er” = osoba prowadząca szkolenie." },
+      { id: 46, section: "Vocabulary", en: "training", ipa: "/ˈtreɪnɪŋ/", pl: "szkolenie", gapSentence: "All new employees must complete a two-week safety {blank}.", tip: "Rzeczownik z -ing: szkolenie." },
+      { id: 47, section: "Vocabulary", en: "undergo a traineeship", ipa: "/ˌʌndə(r)ˌɡəʊ ə ˌtreɪˈniːʃɪp/", pl: "odbyć staż", gapSentence: "Medical students have to {blank} in a hospital before graduating.", tip: "Undergo (przejść przez) + traineeship (staż)." },
+      { id: 48, section: "Vocabulary", en: "work overtime", ipa: "/ˌwɜː(r)k ˈəʊvə(r)ˌtaɪm/", pl: "pracować po godzinach", gapSentence: "Before the product launch, the whole team had to {blank}.", tip: "Over (ponad) + time (czas) = nadgodziny." },
+      { id: 49, section: "Vocabulary", en: "workplace", ipa: "/ˈwɜː(r)kpleɪs/", pl: "miejsce pracy", gapSentence: "Modern offices try to create a healthy and inclusive {blank}.", tip: "Work + place pisane łącznie = miejsce pracy." },
+
+      // === Section 2: Grammar 1 (50–52) ===
+      { id: 50, section: "Grammar 1", en: "career development", ipa: "/kəˈrɪə(r) dɪˌveləpmənt/", pl: "rozwój zawodowy", gapSentence: "Our HR department offers workshops to support your {blank}.", tip: "Development = rozwój (jak software developer)." },
+      { id: 51, section: "Grammar 1", en: "career ladder", ipa: "/kəˈrɪə(r) ˈlædə(r)/", pl: "szczeble kariery", gapSentence: "She worked tirelessly to climb the corporate {blank}.", tip: "„Ladder” to drabina — szczeble kariery." },
+      { id: 52, section: "Grammar 1", en: "workforce", ipa: "/ˈwɜː(r)kˌfɔː(r)s/", pl: "siła robocza", gapSentence: "Over half of the company's {blank} now works hybrid schedules.", tip: "Work (praca) + force (siła) = ogół pracowników." },
+
+      // === Section 3: Listening and vocabulary (53–66) ===
+      { id: 53, section: "Listening and vocabulary", en: "be in charge of a project", ipa: "/biː ɪn ˌtʃɑː(r)dʒ əv ə ˈprɒdʒekt/", pl: "zarządzać projektem", gapSentence: "Mark was chosen to {blank} involving twelve international designers.", tip: "„Be in charge of” = odpowiadać za / zarządzać czymś." },
+      { id: 54, section: "Listening and vocabulary", en: "born leader", ipa: "/ˌbɔː(r)n ˈliːdə(r)/", pl: "urodzony przywódca", gapSentence: "Even in school, Anna was a {blank} whom everyone trusted.", tip: "Born (urodzony) + leader (przywódca)." },
+      { id: 55, section: "Listening and vocabulary", en: "constructive feedback", ipa: "/kənˌstrʌktɪv ˈfiːdbæk/", pl: "konstruktywna informacja zwrotna", gapSentence: "Instead of just criticizing, a good mentor gives {blank}.", tip: "Feedback = informacja zwrotna; constructive = budująca." },
+      { id: 56, section: "Listening and vocabulary", en: "delegate tasks", ipa: "/ˌdelɪɡeɪt ˈtɑːsks/", pl: "przekazać zadania", gapSentence: "A busy manager must learn how to {blank} to junior staff.", tip: "Delegate = delegować zadania innym." },
+      { id: 57, section: "Listening and vocabulary", en: "display", ipa: "/dɪˈspleɪ/", pl: "okazywać, manifestować", gapSentence: "Candidates should {blank} confidence and enthusiasm during the interview.", tip: "Czasownik: okazywać/prezentować (rzeczownik: ekran)." },
+      { id: 58, section: "Listening and vocabulary", en: "empower team members", ipa: "/ɪmˈpaʊə(r) ˈtiːm ˌmembə(r)z/", pl: "wzmocnić pozycję członków zespołu", gapSentence: "Great leaders {blank} by letting them make independent decisions.", tip: "Em + power (moc) = dawać zespołowi sprawczość." },
+      { id: 59, section: "Listening and vocabulary", en: "focus on team members' strengths", ipa: "/ˌfəʊkəs ɒn ˈtiːm ˌmembə(r)z ˈstreŋθs/", pl: "koncentrować się na mocnych stronach członków zespołu", gapSentence: "Rather than dwelling on weaknesses, we {blank}.", tip: "Focus on (skupiać się) + strengths (mocne strony)." },
+      { id: 60, section: "Listening and vocabulary", en: "give sb a hand", ipa: "/ˌɡɪv ˌsʌmbədi ə ˈhænd/", pl: "pomóc komuś", gapSentence: "Could you {blank} with carrying these boxes to the conference room?", tip: "Idiom: dosłownie „podać komuś rękę” = pomóc." },
+
+      { id: 61, section: "Listening and vocabulary", en: "set high expectations", ipa: "/ˌset haɪ ˌekspekˈteɪʃ(ə)nz/", pl: "stawiać wysokie oczekiwania", gapSentence: "Our new director tends to {blank} for every quarterly report.", tip: "Set (ustawiać) + high expectations (wysokie oczekiwania)." },
+      { id: 62, section: "Listening and vocabulary", en: "manifest", ipa: "/ˈmænɪfest/", pl: "przejawiać", gapSentence: "True professionalism can {blank} itself in how you handle stressful situations.", tip: "Brzmi jak „manifestować” — przejawiać cechę." },
+      { id: 63, section: "Listening and vocabulary", en: "need support", ipa: "/ˌniːd səˈpɔː(r)t/", pl: "potrzebować wsparcia", gapSentence: "New interns often {blank} during their first month on the job.", tip: "Support = wsparcie (jak dział Customer Support)." },
+      { id: 64, section: "Listening and vocabulary", en: "schedule the rehearsals", ipa: "/ˌʃedjuːl ðə rɪˈhɜː(r)s(ə)lz/", pl: "zaplanować próby", gapSentence: "Before the big keynote speech, we need to {blank} carefully.", tip: "Schedule = zaplanować; rehearsals = próby." },
+      { id: 65, section: "Listening and vocabulary", en: "see the project through", ipa: "/ˌsiː ðə ˌprɒdʒekt ˈθruː/", pl: "doprowadzić projekt do końca", gapSentence: "Despite technical delays, the engineers were determined to {blank}.", tip: "„See sth through” = dopilnować czegoś do samego końca." },
+      { id: 66, section: "Listening and vocabulary", en: "take on responsibility", ipa: "/ˌteɪk ɒn rɪˌspɒnsəˈbɪləti/", pl: "wziąć odpowiedzialność", gapSentence: "Are you ready to {blank} for managing the client's budget?", tip: "Take on (wziąć na siebie) + responsibility (odpowiedzialność)." },
+
+      // === Section 4: Grammar 2 (67–68) ===
+      { id: 67, section: "Grammar 2", en: "give in your notice", ipa: "/ˌɡɪv ɪn jɔː(r) ˈnəʊtɪs/", pl: "złożyć wypowiedzenie", gapSentence: "If you find a better job, you must {blank} at least two weeks in advance.", tip: "„Notice” = wypowiedzenie w pracy." },
+      { id: 68, section: "Grammar 2", en: "profitable", ipa: "/ˈprɒfɪtəb(ə)l/", pl: "dochodowy, opłacalny", gapSentence: "After cutting unnecessary costs, the company became {blank} again.", tip: "Profit (zysk) + able = opłacalny." },
+
+      // === Section 5: Reading and vocabulary (69–98) ===
+      { id: 69, section: "Reading and vocabulary", en: "barista", ipa: "/bəˈrɪstə/", pl: "barista", gapSentence: "The {blank} prepared two cappuccinos with beautiful latte art.", tip: "Identyczne po polsku i angielsku — specjalista od kawy." },
+      { id: 70, section: "Reading and vocabulary", en: "build your portfolio", ipa: "/ˌbɪld jɔː(r) pɔː(r)tˈfəʊliəʊ/", pl: "zbudować, stworzyć portfolio", gapSentence: "As a freelance photographer, you should {blank} to attract clients.", tip: "Build (budować) + portfolio (zbiór prac)." },
+
+      { id: 71, section: "Reading and vocabulary", en: "call centre worker", ipa: "/ˈkɔːl ˌsentə(r) ˌwɜː(r)kə(r)/", pl: "pracownik centrum informacyjnego", gapSentence: "Working as a {blank} requires patience when answering customer queries.", tip: "Call centre + worker = pracownik infolinii." },
+      { id: 72, section: "Reading and vocabulary", en: "country of residence", ipa: "/ˌkʌntri əv ˈrezɪd(ə)ns/", pl: "kraj zamieszkania", gapSentence: "Please enter Poland as your current {blank} on the tax form.", tip: "Residence = miejsce zamieszkania." },
+      { id: 73, section: "Reading and vocabulary", en: "current address", ipa: "/ˌkʌrənt əˈdres/", pl: "bieżący/aktualny adres", gapSentence: "Make sure your {blank} is updated so we can send your contract by post.", tip: "„Current” = bieżący/obecny (nie myl z „actual” = faktyczny)." },
+      { id: 74, section: "Reading and vocabulary", en: "data entry assistant", ipa: "/ˈdeɪtə ˌentri əˌsɪst(ə)nt/", pl: "asystent ds. wprowadzania danych", gapSentence: "A {blank} needs fast and accurate typing skills.", tip: "Data (dane) + entry (wprowadzanie) + assistant." },
+      { id: 75, section: "Reading and vocabulary", en: "date of birth", ipa: "/ˌdeɪt əv ˈbɜː(r)θ/", pl: "data urodzenia", gapSentence: "Write your full name and {blank} at the top of the application.", tip: "Skrót w formularzach: DOB (Date of Birth)." },
+      { id: 76, section: "Reading and vocabulary", en: "first name", ipa: "/ˈfɜː(r)st ˌneɪm/", pl: "imię", gapSentence: "My {blank} is Piotr and my surname is Kowalski.", tip: "Pierwsze imię (imię)." },
+      { id: 77, section: "Reading and vocabulary", en: "food truck attendant", ipa: "/ˈfuːd ˌtrʌk əˌtendənt/", pl: "pracownik obsługi food trucka", gapSentence: "During the summer festival, she worked as a {blank} serving tacos.", tip: "Attendant = pracownik obsługi." },
+      { id: 78, section: "Reading and vocabulary", en: "job advert", ipa: "/ˈdʒɒb ˌædvɜː(r)t/", pl: "ogłoszenie o pracę", gapSentence: "I saw an interesting {blank} for a junior marketing specialist online.", tip: "„Advert” to skrót od „advertisement”." },
+      { id: 79, section: "Reading and vocabulary", en: "job benefits", ipa: "/ˈdʒɒb ˌbenɪfɪts/", pl: "dodatkowe świadczenia", gapSentence: "Private healthcare and a gym membership are attractive {blank}.", tip: "Benefity pracownicze (dodatki poza pensją)." },
+      { id: 80, section: "Reading and vocabulary", en: "job security", ipa: "/ˈdʒɒb sɪˌkjʊərəti/", pl: "gwarancja stałego zatrudnienia, bezpieczeństwo zatrudnienia", gapSentence: "Civil service positions usually offer high {blank}.", tip: "Security = bezpieczeństwo zatrudnienia." },
+
+      { id: 81, section: "Reading and vocabulary", en: "middle name", ipa: "/ˈmɪd(ə)l ˌneɪm/", pl: "drugie imię", gapSentence: "In the UK, people often write only the initial of their {blank}.", tip: "Środkowe (drugie) imię." },
+      { id: 82, section: "Reading and vocabulary", en: "mundane task", ipa: "/ˌmʌnˈdeɪn ˈtɑːsk/", pl: "przyziemne, nieciekawe zadanie", gapSentence: "Sorting receipts all afternoon was a terribly {blank}.", tip: "Mundane = nudne, rutynowe, przyziemne." },
+      { id: 83, section: "Reading and vocabulary", en: "mystery shopper", ipa: "/ˈmɪst(ə)ri ˈʃɒpə(r)/", pl: "tajemniczy klient", gapSentence: "The store hired a {blank} to evaluate how polite the cashiers were.", tip: "Mystery (tajemnica) + shopper (klient)." },
+      { id: 84, section: "Reading and vocabulary", en: "nationality", ipa: "/ˌnæʃəˈnæləti/", pl: "narodowość, obywatelstwo", gapSentence: "The form asks for your address, age, and {blank}.", tip: "Od „nation” (naród)." },
+      { id: 85, section: "Reading and vocabulary", en: "online tutor", ipa: "/ˈɒnlaɪn ˈtjuːtə(r)/", pl: "prywatny nauczyciel/prywatna nauczycielka, korepetytor/korepetytorka online", gapSentence: "She earns extra money as an {blank} teaching mathematics via video calls.", tip: "Tutor = korepetytor." },
+      { id: 86, section: "Reading and vocabulary", en: "personal data", ipa: "/ˌpɜː(r)s(ə)nəl ˈdeɪtə/", pl: "dane osobowe", gapSentence: "Companies must protect the {blank} of all job applicants.", tip: "Personal (osobowy) + data (dane)." },
+      { id: 87, section: "Reading and vocabulary", en: "personal qualities", ipa: "/ˌpɜː(r)s(ə)nəl ˈkwɒlətiz/", pl: "cechy osobowe", gapSentence: "Patience, honesty, and punctuality are valuable {blank}.", tip: "Qualities = cechy charakteru / zalety." },
+      { id: 88, section: "Reading and vocabulary", en: "postcode", ipa: "/ˈpəʊs(t)kəʊd/", pl: "kod pocztowy", gapSentence: "Don't forget to write the {blank} on the envelope.", tip: "Post + code = kod pocztowy." },
+      { id: 89, section: "Reading and vocabulary", en: "short-term employment", ipa: "/ˌʃɔː(r)tˌtɜː(r)m ɪmˈplɔɪmənt/", pl: "zatrudnienie na krótki okres", gapSentence: "The retail sector offers plenty of {blank} before Christmas.", tip: "Short-term = krótkoterminowy." },
+      { id: 90, section: "Reading and vocabulary", en: "support yourself", ipa: "/səˈpɔː(r)t jɔː(r)ˌself/", pl: "utrzymywać się samemu", gapSentence: "After finishing college, he wanted to {blank} without his parents' help.", tip: "Utrzymywać finansowo samego siebie." },
+
+      { id: 91, section: "Reading and vocabulary", en: "surname", ipa: "/ˈsɜː(r)neɪm/", pl: "nazwisko", gapSentence: "Please spell your {blank} for the receptionist.", tip: "Surname = nazwisko." },
+      { id: 92, section: "Reading and vocabulary", en: "temp", ipa: "/temp/", pl: "pracownik tymczasowy", gapSentence: "We hired a {blank} to cover for Sarah while she is on leave.", tip: "Skrót od „temporary”." },
+      { id: 93, section: "Reading and vocabulary", en: "temp agency", ipa: "/ˈtemp ˈeɪdʒ(ə)nsi/", pl: "agencja pośrednictwa pracy tymczasowej", gapSentence: "If you need quick office work, register with a local {blank}.", tip: "Agencja pracy tymczasowej." },
+      { id: 94, section: "Reading and vocabulary", en: "temporary job", ipa: "/ˈtemp(ə)rəri ˈdʒɒb/", pl: "praca dorywcza", gapSentence: "He took a {blank} at a warehouse for the summer.", tip: "Temporary = tymczasowy (przeciwieństwo: permanent)." },
+      { id: 95, section: "Reading and vocabulary", en: "work remotely", ipa: "/ˌwɜː(r)k rɪˈməʊtli/", pl: "pracować zdalnie", gapSentence: "With a fast internet connection, programmers can {blank} from anywhere.", tip: "Skojarz z „remote control” — na odległość, zdalnie." },
+      { id: 96, section: "Reading and vocabulary", en: "work from home", ipa: "/ˌwɜː(r)k frəm ˈhəʊm/", pl: "pracować z domu", gapSentence: "Our company allows employees to {blank} on Mondays and Fridays.", tip: "Skrót: WFH (Work From Home)." },
+      { id: 97, section: "Reading and vocabulary", en: "working environment", ipa: "/ˈwɜː(r)kɪŋ ɪnˌvaɪrənmənt/", pl: "środowisko pracy", gapSentence: "Friendly colleagues create a positive {blank}.", tip: "Environment = środowisko / otoczenie." },
+      { id: 98, section: "Reading and vocabulary", en: "working hours", ipa: "/ˈwɜː(r)kɪŋ ˌaʊə(r)z/", pl: "czas pracy", gapSentence: "Flexible {blank} help parents balance their job and family life.", tip: "Godziny / czas pracy." },
+
+      // === Section 6: Speaking (99–116) ===
+      { id: 99, section: "Speaking", en: "blue-collar", ipa: "/ˌbluːˈkɒlə(r)/", pl: "fizyczny", gapSentence: "Factory mechanics and builders are traditional {blank} workers.", tip: "„Niebieski kołnierzyk” — pracownik fizyczny (vs white-collar)." },
+      { id: 100, section: "Speaking", en: "challenging", ipa: "/ˈtʃælɪndʒɪŋ/", pl: "wymagający", gapSentence: "Being an air traffic controller is a highly {blank} profession.", tip: "Od „challenge” (wyzwanie) — wymagający, ambitny." },
+
+      { id: 101, section: "Speaking", en: "dead-end", ipa: "/ˈdedˈend/", pl: "bez perspektyw", gapSentence: "He quit his {blank} job because there was zero chance of promotion.", tip: "„Dead end” = ślepa uliczka — praca bez perspektyw." },
+      { id: 102, section: "Speaking", en: "demanding", ipa: "/dɪˈmɑːndɪŋ/", pl: "wymagający", gapSentence: "Surgeons have a physically and mentally {blank} schedule.", tip: "Od „demand” (wymagać)." },
+      { id: 103, section: "Speaking", en: "full-time", ipa: "/ˈfʊlˈtaɪm/", pl: "pełnoetatowy, w pełnym wymiarze", gapSentence: "After her internship, she was offered a {blank} contract.", tip: "Full (pełny) + time (czas) = pełen etat." },
+      { id: 104, section: "Speaking", en: "high-powered", ipa: "/ˌhaɪˈpaʊə(r)d/", pl: "ważny, odpowiedzialny", gapSentence: "She left her {blank} executive role to spend more time with her kids.", tip: "High + power = stanowisko z dużą władzą i odpowiedzialnością." },
+      { id: 105, section: "Speaking", en: "low-paid", ipa: "/ˌləʊˈpeɪd/", pl: "nisko płatny", gapSentence: "Unskilled jobs are unfortunately often {blank}.", tip: "Low (nisko) + paid (płatny)." },
+      { id: 106, section: "Speaking", en: "lucrative", ipa: "/ˈluːkrətɪv/", pl: "intratny", gapSentence: "Investment banking can be a very {blank} career.", tip: "Bardzo dochodowy, przynoszący wysokie zyski." },
+      { id: 107, section: "Speaking", en: "manual", ipa: "/ˈmænjuəl/", pl: "fizyczny, ręczny", gapSentence: "Modern machines have replaced much of the heavy {blank} labour.", tip: "Skojarz z „manicure” (dłonie) — praca ręczna, fizyczna." },
+      { id: 108, section: "Speaking", en: "menial", ipa: "/ˈmiːniəl/", pl: "niewykwalifikowany", gapSentence: "Nobody enjoys doing {blank} chores like scrubbing floors all day.", tip: "Proste, podrzędne prace niewymagające kwalifikacji." },
+      { id: 109, section: "Speaking", en: "monotonous", ipa: "/məˈnɒtənəs/", pl: "monotonny", gapSentence: "Working on an assembly line can become very {blank}.", tip: "Brzmi identycznie jak polski „monotonny”." },
+      { id: 110, section: "Speaking", en: "rewarding", ipa: "/rɪˈwɔː(r)dɪŋ/", pl: "satysfakcjonujący", gapSentence: "Helping children learn to read is an incredibly {blank} experience.", tip: "Od „reward” (nagroda) — dający satysfakcję." },
+
+      { id: 111, section: "Speaking", en: "seasonal", ipa: "/ˈsiːz(ə)nəl/", pl: "sezonowy", gapSentence: "Picking strawberries in June is a popular {blank} job.", tip: "Od „season” (sezon)." },
+      { id: 112, section: "Speaking", en: "skilled", ipa: "/skɪld/", pl: "wykwalifikowany, uzdolniony, wprawny", gapSentence: "There is a high demand for {blank} electricians and plumbers.", tip: "Od „skill” (umiejętność) — wykwalifikowany." },
+      { id: 113, section: "Speaking", en: "stressful", ipa: "/ˈstresf(ə)l/", pl: "stresujący", gapSentence: "Meeting tight deadlines every day makes this job quite {blank}.", tip: "Stress + ful (tylko jedno „l” na końcu!)." },
+      { id: 114, section: "Speaking", en: "unskilled", ipa: "/ˌʌnˈskɪld/", pl: "niewykwalifikowany", gapSentence: "An {blank} worker does not need formal qualifications to start.", tip: "Przeczenie „un-” + „skilled”." },
+      { id: 115, section: "Speaking", en: "well-paid", ipa: "/ˌwelˈpeɪd/", pl: "dobrze płatny", gapSentence: "Software architecture is known to be a {blank} profession.", tip: "Well (dobrze) + paid (płatny)." },
+      { id: 116, section: "Speaking", en: "white-collar", ipa: "/ˌwaɪtˈkɒlə(r)/", pl: "umysłowy, biurowy", gapSentence: "Accountants, lawyers, and managers are {blank} professionals.", tip: "„Biały kołnierzyk” — pracownik umysłowy/biurowy." },
+
+      // === Section 7: Writing (117–120) ===
+      { id: 117, section: "Writing", en: "ample", ipa: "/ˈæmp(ə)l/", pl: "wystarczający; dosyć, aż nadto", gapSentence: "Candidates will be given {blank} opportunity to ask questions.", tip: "Formalne słowo: ample time / ample opportunity = pod dostatkiem." },
+      { id: 118, section: "Writing", en: "conscientious", ipa: "/ˌkɒnʃiˈenʃəs/", pl: "sumienny", gapSentence: "She is a {blank} student who always double-checks her work.", tip: "Od „conscience” (sumienie) — sumienny i rzetelny." },
+      { id: 119, section: "Writing", en: "post", ipa: "/pəʊst/", pl: "stanowisko, posada", gapSentence: "Over fifty candidates applied for the {blank} of head teacher.", tip: "Formalny synonim „job position” (stanowisko)." },
+      { id: 120, section: "Writing", en: "pursuit", ipa: "/pə(r)ˈsjuːt/", pl: "dążenie", gapSentence: "He moved to London in {blank} of better career prospects.", tip: "Od „pursue” (dążyć do czegoś) — w dążeniu do..." }
+    ];
+
+    const LESSONS_META = [
+      { num: 1, title: "Podstawy kariery i awansu", subtitle: "Słówka 1–10 • Vocabulary", startIdx: 0, endIdx: 10 },
+      { num: 2, title: "Zatrudnienie i przedsiębiorczość", subtitle: "Słówka 11–20 • Vocabulary", startIdx: 10, endIdx: 20 },
+      { num: 3, title: "Wiedza, rynek pracy i emerytura", subtitle: "Słówka 21–30 • Vocabulary", startIdx: 20, endIdx: 30 },
+      { num: 4, title: "Udział, podwyżki i zmiana pracy", subtitle: "Słówka 31–40 • Vocabulary", startIdx: 30, endIdx: 40 },
+      { num: 5, title: "Szkolenia, staże i nadgodziny", subtitle: "Słówka 41–50 • Vocabulary & Grammar 1", startIdx: 40, endIdx: 50 },
+      { num: 6, title: "Liderzy i zarządzanie zespołem", subtitle: "Słówka 51–60 • Grammar 1 & Listening", startIdx: 50, endIdx: 60 },
+      { num: 7, title: "Projekty, cele i wypowiedzenie", subtitle: "Słówka 61–70 • Listening, Grammar 2 & Reading", startIdx: 60, endIdx: 70 },
+      { num: 8, title: "Rekrutacja, CV i dane osobowe", subtitle: "Słówka 71–80 • Reading and vocabulary", startIdx: 70, endIdx: 80 },
+      { num: 9, title: "Formularze i praca tymczasowa", subtitle: "Słówka 81–90 • Reading and vocabulary", startIdx: 80, endIdx: 90 },
+      { num: 10, title: "Praca zdalna i środowisko pracy", subtitle: "Słówka 91–100 • Reading & Speaking", startIdx: 90, endIdx: 100 },
+      { num: 11, title: "Cechy i rodzaje pracy (cz. 1)", subtitle: "Słówka 101–110 • Speaking", startIdx: 100, endIdx: 110 },
+      { num: 12, title: "Cechy pracy i styl formalny", subtitle: "Słówka 111–120 • Speaking & Writing", startIdx: 110, endIdx: 120 },
+    ];
+
+    const KEY_PROGRESS = 'wl3_combined_quiz_gap_v1';
+    const KEY_THEME = 'wl3_combined_theme_v1';
+
+    let appData = {
+      boxes: {},           // { [id]: 0..5 }
+      mistakes: {},        // { [id]: count }
+      completedLessons: [],
+      xp: 0,
+      streak: 0,
+      bestMatchTime: null,
+      autoAudio: true,
+    };
+
+    let state = {
+      activeTab: 'trainer',
+      // Trainer (Quiz + Fill-in-the-Blank) state
+      trainer: {
+        submode: 'MIX', // 'MIX' | 'QUIZ' | 'GAP'
+        queue: [],      // items: { word, step: 'QUIZ' | 'GAP' }
+        current: null,
+        answered: false,
+        quizDir: 'EN_PL',
+        gapType: 'CLOZE', // 'CLOZE' | 'TRANSLATE_GAP'
+        gapHintCount: 1,
+      },
+      // Od Zera Lesson state
+      lesson: {
+        num: 1,
+        words: [],
+        stage: 1,
+        learnIdx: 0,
+        recogQueue: [],
+        recogAnswered: false,
+        matchRound: 1,
+        matchCards: [],
+        matchSelected: [],
+        matchMatchedIds: new Set(),
+        matchLock: false,
+        recallQueue: [],
+        recallHintCount: 1,
+        recallAnswered: false,
+      },
+      // Flashcards & Match state
+      fm: {
+        sub: 'FLASH', // 'FLASH' | 'MATCH'
+        cards: [],
+        idx: 0,
+        flipped: false,
+        dir: 'EN_PL',
+        matchCards: [],
+        matchSelected: [],
+        matchMatchedIds: new Set(),
+        matchLock: false,
+        timerInterval: null,
+        startTime: 0,
+      }
+    };
+
+    // --- Persistence & Helpers ---
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(KEY_PROGRESS);
+        if (raw) {
+          const p = JSON.parse(raw);
+          appData.boxes = p.boxes || {};
+          appData.mistakes = p.mistakes || {};
+          appData.completedLessons = p.completedLessons || [];
+          appData.xp = p.xp || 0;
+          appData.streak = p.streak || 0;
+          appData.bestMatchTime = p.bestMatchTime || null;
+          appData.autoAudio = p.autoAudio !== undefined ? p.autoAudio : true;
+        }
+        const theme = localStorage.getItem(KEY_THEME);
+        if (theme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(KEY_PROGRESS, JSON.stringify(appData));
+      } catch (e) {}
+      updateHeaderStats();
+    }
+
+    function getWordBox(id) {
+      return appData.boxes[id] || 0;
+    }
+
+    function setWordBox(id, boxNum) {
+      appData.boxes[id] = Math.max(0, Math.min(5, boxNum));
+      saveProgress();
+    }
+
+    function recordMistake(id) {
+      appData.mistakes[id] = (appData.mistakes[id] || 0) + 1;
+      appData.streak = 0;
+      setWordBox(id, 1);
+    }
+
+    function clearMistakeOnMastery(id) {
+      if (appData.mistakes[id] && getWordBox(id) >= 3) {
+        delete appData.mistakes[id];
+      }
+    }
+
+    function addXp(amount) {
+      appData.xp += amount;
+      appData.streak += 1;
+      saveProgress();
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toastNotification');
+      el.textContent = text;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 1800);
+    }
+
+    // --- Audio Pronunciation (Web Speech API) ---
+    function speakEnglish(text, force = false) {
+      if (!force && !appData.autoAudio) return;
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const spokenText = text.replace(/\bsb\b/g, 'somebody');
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      const voices = window.speechSynthesis.getVoices();
+      const voice =
+        voices.find(v => v.lang === 'en-GB' && v.name.includes('Google')) ||
+        voices.find(v => v.lang === 'en-GB') ||
+        voices.find(v => v.lang.startsWith('en'));
+      if (voice) utter.voice = voice;
+      utter.lang = 'en-GB';
+      utter.rate = 0.94;
+      window.speechSynthesis.speak(utter);
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/[’']/g, "'")
+        .replace(/\s+/g, ' ');
+    }
+
+    function buildWordSlots(enText, revealCount) {
+      let revealedSoFar = 0;
+      return enText
+        .split('')
+        .map(ch => {
+          if (ch === ' ') return '   ';
+          if (ch === '-' || ch === "'") return ch;
+          if (revealedSoFar < revealCount) {
+            revealedSoFar++;
+            return ch;
+          }
+          return '_';
+        })
+        .join(' ');
+    }
+
+    function formatGapSentenceHtml(sentenceTemplate, revealedWord = null, isCorrect = true) {
+      if (!revealedWord) {
+        return sentenceTemplate.replace(
+          '{blank}',
+          `<span class="inline-block px-3 py-0.5 mx-1 rounded-lg bg-indigo-500/20 border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-300 font-mono">________</span>`
+        );
+      }
+      const colorClass = isCorrect
+        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border-emerald-500'
+        : 'bg-rose-500/20 text-rose-600 dark:text-rose-300 border-rose-500';
+      return sentenceTemplate.replace(
+        '{blank}',
+        `<span class="inline-block px-2.5 py-0.5 mx-1 rounded-lg border-b-2 font-extrabold ${colorClass}">${revealedWord}</span>`
+      );
+    }
+
+    // --- Header & Global Stats ---
+    function updateHeaderStats() {
+      const total = WORDLIST_120.length; // 120
+      document.getElementById('dbVerifyBadge').textContent = `${total} / 120 słówek`;
+
+      const learnedCount = WORDLIST_120.filter(w => getWordBox(w.id) >= 2).length;
+      const pct = Math.round((learnedCount / total) * 100);
+
+      document.getElementById('headerMasteredText').textContent = `${learnedCount} / ${total}`;
+      document.getElementById('headerPercentText').textContent = `${pct}%`;
+      document.getElementById('headerProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('headerStreakText').textContent = appData.streak;
+      document.getElementById('headerXpText').textContent = `${appData.xp} XP`;
+
+      const mistakeIds = Object.keys(appData.mistakes).filter(id => appData.mistakes[id] > 0);
+      document.getElementById('mistakesCountBadge').textContent = mistakeIds.length;
+      const mbCount = document.getElementById('mistakesBannerCount');
+      if (mbCount) mbCount.textContent = mistakeIds.length;
+
+      // Auto audio button style
+      const audioBtn = document.getElementById('autoAudioToggleBtn');
+      const audioIcon = document.getElementById('autoAudioIcon');
+      if (appData.autoAudio) {
+        audioIcon.textContent = '🔊';
+        audioBtn.className = 'px-2.5 py-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30 text-xs font-bold transition flex items-center gap-1';
+      } else {
+        audioIcon.textContent = '🔇';
+        audioBtn.className = 'px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 border border-slate-200 dark:border-slate-700 text-xs font-bold transition flex items-center gap-1';
+      }
+    }
+
+    // --- Tab Switching ---
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById('view-lesson').classList.add('hidden');
+      document.getElementById('mainNavBar').classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm'
+          : 'nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      if (tabName === 'trainer') {
+        if (!state.trainer.current) buildTrainerPool();
+      } else if (tabName === 'roadmap') {
+        renderRoadmap();
+      } else if (tabName === 'flashmatch') {
+        initFlashMatchTab();
+      } else if (tabName === 'dictionary') {
+        renderDictionary();
+      }
+    }
+
+    // ==================== TAB 1: QUIZ & FILL-IN-THE-BLANK TRAINER ====================
+    function getFilteredWordsForTrainer() {
+      const scope = document.getElementById('trainerScopeFilter').value;
+      if (scope === 'ALL') return [...WORDLIST_120];
+      if (scope === 'MISTAKES') {
+        return WORDLIST_120.filter(w => (appData.mistakes[w.id] || 0) > 0);
+      }
+      if (scope === 'UNMASTERED') {
+        return WORDLIST_120.filter(w => getWordBox(w.id) <= 3);
+      }
+      if (scope.startsWith('SEC:')) {
+        const sec = scope.slice(4);
+        return WORDLIST_120.filter(w => w.section === sec);
+      }
+      if (scope.startsWith('LES:')) {
+        const num = parseInt(scope.slice(4), 10);
+        const meta = LESSONS_META.find(l => l.num === num);
+        return meta ? WORDLIST_120.slice(meta.startIdx, meta.endIdx) : [...WORDLIST_120];
+      }
+      return [...WORDLIST_120];
+    }
+
+    function buildTrainerPool() {
+      const words = shuffle(getFilteredWordsForTrainer());
+      const submode = state.trainer.submode;
+
+      state.trainer.queue = words.map(w => ({
+        word: w,
+        step: submode === 'GAP' ? 'GAP' : 'QUIZ',
+      }));
+      renderNextTrainerItem();
+    }
+
+    function renderNextTrainerItem() {
+      const card = document.getElementById('trainerCard');
+      const empty = document.getElementById('trainerEmptyPool');
+
+      if (state.trainer.queue.length === 0) {
+        // Automatically refill if ALL, or show empty message if MISTAKES is now cleared!
+        const scope = document.getElementById('trainerScopeFilter').value;
+        const freshWords = getFilteredWordsForTrainer();
+        if (freshWords.length === 0) {
+          card.classList.add('hidden');
+          empty.classList.remove('hidden');
+          return;
+        }
+        state.trainer.queue = shuffle(freshWords).map(w => ({
+          word: w,
+          step: state.trainer.submode === 'GAP' ? 'GAP' : 'QUIZ',
+        }));
+      }
+
+      card.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      const item = state.trainer.queue[0];
+      state.trainer.current = item;
+      state.trainer.answered = false;
+
+      const w = item.word;
+      const box = getWordBox(w.id);
+
+      document.getElementById('trainerSectionTag').textContent = `${w.section} • #${w.id}`;
+      document.getElementById('trainerBoxTag').textContent = `Pudełko ${box}/5`;
+      document.getElementById('trainerQueueInfo').textContent = `W kolejce: ${state.trainer.queue.length}`;
+      document.getElementById('trainerFeedbackBar').classList.add('hidden');
+
+      const styleFilter = document.getElementById('trainerStyleFilter').value;
+
+      if (item.step === 'QUIZ') {
+        document.getElementById('trainerQuizBody').classList.remove('hidden');
+        document.getElementById('trainerGapBody').classList.add('hidden');
+
+        const badge = document.getElementById('trainerTaskBadge');
+        badge.textContent = state.trainer.submode === 'MIX' ? 'ETAP 1/2: QUIZ ABCD' : 'QUIZ ABCD';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300';
+
+        // Determine quiz direction
+        let dir = 'EN_PL';
+        if (styleFilter === 'PL_EN') dir = 'PL_EN';
+        else if (styleFilter === 'EN_PL') dir = 'EN_PL';
+        else dir = Math.random() > 0.45 ? 'EN_PL' : 'PL_EN';
+        state.trainer.quizDir = dir;
+
+        const speakBtn = document.getElementById('tQuizSpeakBtn');
+        const ipaEl = document.getElementById('tQuizIpaText');
+
+        if (dir === 'EN_PL') {
+          document.getElementById('tQuizPromptLabel').textContent = 'Wybierz poprawne znaczenie po polsku:';
+          document.getElementById('tQuizQuestionText').textContent = w.en;
+          ipaEl.textContent = w.ipa;
+          ipaEl.classList.remove('hidden');
+          speakBtn.classList.remove('hidden');
+          speakEnglish(w.en);
+        } else {
+          document.getElementById('tQuizPromptLabel').textContent = 'Wybierz angielski odpowiednik:';
+          document.getElementById('tQuizQuestionText').textContent = w.pl;
+          ipaEl.classList.add('hidden');
+          speakBtn.classList.add('hidden');
+        }
+
+        // Build 4 options (1 correct + 3 distractors preferably from same section)
+        const sameSec = shuffle(WORDLIST_120.filter(x => x.id !== w.id && x.section === w.section && x.pl !== w.pl));
+        const others = shuffle(WORDLIST_120.filter(x => x.id !== w.id && x.pl !== w.pl));
+        const distractors = [];
+        for (const cand of [...sameSec, ...others]) {
+          if (!distractors.some(d => d.id === cand.id)) {
+            distractors.push(cand);
+            if (distractors.length === 3) break;
+          }
+        }
+
+        const options = shuffle([w, ...distractors]);
+        const grid = document.getElementById('tQuizOptionsGrid');
+        grid.innerHTML = '';
+
+        options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 't-quiz-opt w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500 transition flex items-center gap-3 font-bold text-sm sm:text-base';
+          const labelText = dir === 'EN_PL' ? opt.pl : opt.en;
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span>${labelText}</span>
+          `;
+          btn.addEventListener('click', () => handleTrainerQuizChoice(opt, btn));
+          grid.appendChild(btn);
+        });
+      } else {
+        // FILL-IN-THE-BLANK (GAP) MODE
+        document.getElementById('trainerQuizBody').classList.add('hidden');
+        document.getElementById('trainerGapBody').classList.remove('hidden');
+
+        const badge = document.getElementById('trainerTaskBadge');
+        badge.textContent = state.trainer.submode === 'MIX' ? 'ETAP 2/2: UZUPEŁNIJ LUKĘ' : 'UZUPEŁNIANIE LUK';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+
+        // Choose between Context Sentence Cloze vs PL->EN Translation Gap
+        let gapType = 'CLOZE';
+        if (styleFilter === 'TRANSLATE_GAP') gapType = 'TRANSLATE_GAP';
+        else if (styleFilter === 'CLOZE') gapType = 'CLOZE';
+        else gapType = Math.random() > 0.3 ? 'CLOZE' : 'TRANSLATE_GAP';
+        state.trainer.gapType = gapType;
+
+        const sentenceBox = document.getElementById('tGapSentenceBox');
+        if (gapType === 'CLOZE') {
+          document.getElementById('tGapInstruction').textContent = 'Uzupełnij lukę w zdaniu (Context Cloze):';
+          sentenceBox.classList.remove('hidden');
+          sentenceBox.innerHTML = formatGapSentenceHtml(w.gapSentence, null);
+        } else {
+          document.getElementById('tGapInstruction').textContent = 'Przetłumacz na angielski i uzupełnij litery:';
+          sentenceBox.classList.add('hidden');
+        }
+
+        document.getElementById('tGapPlMeaning').textContent = w.pl;
+        state.trainer.gapHintCount = 1;
+        document.getElementById('tGapLetterSlots').textContent = buildWordSlots(w.en, 1);
+
+        const ipaHint = document.getElementById('tGapIpaHint');
+        ipaHint.textContent = w.ipa;
+        ipaHint.classList.add('hidden');
+
+        const tipEl = document.getElementById('tGapMemoryTip');
+        tipEl.textContent = `💡 ${w.tip}`;
+        tipEl.classList.add('hidden');
+
+        const input = document.getElementById('tGapInput');
+        input.value = '';
+        input.disabled = false;
+        input.className = 'w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-lg font-bold text-center transition';
+        input.focus();
+      }
+    }
+
+    function handleTrainerQuizChoice(chosen, btnEl) {
+      if (state.trainer.answered) return;
+      state.trainer.answered = true;
+
+      const item = state.trainer.queue.shift();
+      const target = item.word;
+      const isCorrect = chosen.id === target.id;
+
+      const allBtns = document.querySelectorAll('.t-quiz-opt');
+      allBtns.forEach(b => (b.disabled = true));
+
+      if (isCorrect) {
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300');
+        addXp(10);
+        const curBox = getWordBox(target.id);
+        setWordBox(target.id, Math.min(5, curBox + 1));
+        clearMistakeOnMastery(target.id);
+
+        // In MIX mode, promote this word to Step 2 (Fill-in-the-Blank) a few cards later!
+        if (state.trainer.submode === 'MIX') {
+          const insertPos = Math.min(state.trainer.queue.length, 2);
+          state.trainer.queue.splice(insertPos, 0, { word: target, step: 'GAP' });
+          showTrainerFeedback(
+            true,
+            '✅ Świetnie! (+10 XP) — za chwilę uzupełnisz to słowo w luce!',
+            `${target.en} ${target.ipa} — ${target.pl}`,
+            target.gapSentence.replace('{blank}', target.en),
+            target.en
+          );
+        } else {
+          showTrainerFeedback(
+            true,
+            '✅ Poprawna odpowiedź! (+10 XP)',
+            `${target.en} ${target.ipa} — ${target.pl}`,
+            target.gapSentence.replace('{blank}', target.en),
+            target.en
+          );
+        }
+      } else {
+        btnEl.classList.add('border-rose-500', 'bg-rose-500/15', 'text-rose-700', 'dark:text-rose-300', 'animate-shake');
+        allBtns.forEach(b => {
+          const expected = state.trainer.quizDir === 'EN_PL' ? target.pl : target.en;
+          if (b.textContent.includes(expected)) {
+            b.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300');
+          }
+        });
+        recordMistake(target.id);
+        // Re-queue soon so user learns from mistake
+        const insertPos = Math.min(state.trainer.queue.length, 2);
+        state.trainer.queue.splice(insertPos, 0, { word: target, step: 'QUIZ' });
+
+        showTrainerFeedback(
+          false,
+          '❌ Błąd! Zapisano do powtórki',
+          `Poprawnie: ${target.en} ${target.ipa} = ${target.pl}`,
+          target.gapSentence.replace('{blank}', target.en),
+          target.en
+        );
+      }
+      speakEnglish(target.en);
+    }
+
+    function checkTrainerGapAnswer(forceGiveUp = false) {
+      if (state.trainer.answered) return;
+      const item = state.trainer.current;
+      const target = item.word;
+      const input = document.getElementById('tGapInput');
+
+      const userVal = normalizeAnswer(input.value);
+      const expected = normalizeAnswer(target.en);
+      const altExpected = expected.replace(/\bsb\b/g, 'somebody');
+
+      if (!forceGiveUp && userVal.length === 0) {
+        input.classList.add('animate-shake');
+        setTimeout(() => input.classList.remove('animate-shake'), 280);
+        return;
+      }
+
+      state.trainer.answered = true;
+      state.trainer.queue.shift();
+      input.disabled = true;
+
+      const isCorrect = !forceGiveUp && (userVal === expected || userVal === altExpected);
+
+      if (state.trainer.gapType === 'CLOZE') {
+        document.getElementById('tGapSentenceBox').innerHTML = formatGapSentenceHtml(
+          target.gapSentence,
+          target.en,
+          isCorrect
+        );
+      }
+
+      if (isCorrect) {
+        input.classList.add('border-emerald-500', 'text-emerald-600', 'dark:text-emerald-400');
+        addXp(20);
+        const curBox = getWordBox(target.id);
+        setWordBox(target.id, Math.min(5, Math.max(2, curBox + 1)));
+        clearMistakeOnMastery(target.id);
+
+        showTrainerFeedback(
+          true,
+          '🎯 Perfekcyjnie uzupełniona luka! (+20 XP)',
+          `${target.en} ${target.ipa} — ${target.pl}`,
+          `💡 ${target.tip}`,
+          target.en
+        );
+      } else {
+        input.classList.add('border-rose-500', 'text-rose-600', 'dark:text-rose-400');
+        recordMistake(target.id);
+        const insertPos = Math.min(state.trainer.queue.length, 2);
+        state.trainer.queue.splice(insertPos, 0, { word: target, step: 'GAP' });
+
+        showTrainerFeedback(
+          false,
+          `❌ Brakujące słowo to: "${target.en}"`,
+          `Twoja odpowiedź: "${input.value || '(brak)'}" • Znaczenie: ${target.pl}`,
+          `💡 ${target.tip}`,
+          target.en
+        );
+      }
+      speakEnglish(target.en);
+    }
+
+    function showTrainerFeedback(isSuccess, title, detail, sentence, enWord) {
+      const bar = document.getElementById('trainerFeedbackBar');
+      const banner = document.getElementById('trainerFeedbackBanner');
+      bar.classList.remove('hidden');
+
+      banner.className = isSuccess
+        ? 'p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-900 dark:text-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3'
+        : 'p-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-900 dark:text-rose-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+      document.getElementById('trainerFeedbackTitle').textContent = title;
+      document.getElementById('trainerFeedbackDetail').textContent = detail;
+      document.getElementById('trainerFeedbackSentence').textContent = sentence;
+      document.getElementById('trainerFeedbackSpeakBtn').onclick = () => speakEnglish(enWord, true);
+    }
+
+    // ==================== TAB 2: OD ZERA (12 MICRO-LESSONS) ====================
+    function renderRoadmap() {
+      const nextLesson = LESSONS_META.find(l => !appData.completedLessons.includes(l.num)) || LESSONS_META[0];
+      document.getElementById('heroLessonTitle').textContent = `Lekcja ${nextLesson.num}: ${nextLesson.title}`;
+      document.getElementById('heroStartBtnText').textContent =
+        appData.completedLessons.length === 12 ? 'Powtórz Lekcję 1' : `Rozpocznij Lekcję ${nextLesson.num}`;
+      document.getElementById('heroStartBtn').onclick = () => startLesson(nextLesson.num);
+      document.getElementById('heroSubStats').textContent = `Ukończono ${appData.completedLessons.length} z 12 lekcji`;
+
+      const grid = document.getElementById('lessonsGrid');
+      grid.innerHTML = '';
+
+      LESSONS_META.forEach(lesson => {
+        const words = WORDLIST_120.slice(lesson.startIdx, lesson.endIdx);
+        const isCompleted = appData.completedLessons.includes(lesson.num);
+        const isNext = lesson.num === nextLesson.num && !isCompleted;
+        const learnedInLesson = words.filter(w => getWordBox(w.id) >= 2).length;
+
+        const card = document.createElement('div');
+        card.className = `rounded-3xl p-5 border transition flex flex-col justify-between gap-4 ${
+          isCompleted
+            ? 'bg-white dark:bg-slate-900 border-emerald-500/40 shadow-sm'
+            : isNext
+            ? 'bg-white dark:bg-slate-900 border-indigo-500 ring-2 ring-indigo-500/20 shadow-lg'
+            : 'bg-white/85 dark:bg-slate-900/85 border-slate-200 dark:border-slate-800 hover:border-indigo-500/50'
+        }`;
+
+        const badge = isCompleted
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✅ Ukończona</span>`
+          : isNext
+          ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">▶ Następna</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Dostępna</span>`;
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center ${
+                isCompleted ? 'bg-emerald-500 text-white' : isNext ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
+              }">${lesson.num}</span>
+              ${badge}
+            </div>
+            <h3 class="font-extrabold text-base leading-snug mb-1">${lesson.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium mb-2">${lesson.subtitle}</p>
+            <p class="text-xs text-slate-400 italic truncate">${words.slice(0, 3).map(w => w.en).join(', ')}…</p>
+          </div>
+          <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-slate-400">Postęp</span>
+              <span>${learnedInLesson} / 10</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${isCompleted ? 'bg-emerald-500' : 'bg-indigo-500'} rounded-full" style="width: ${learnedInLesson * 10}%"></div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" class="start-lesson-btn flex-1 py-2.5 rounded-xl font-bold text-xs transition ${
+                isNext ? 'bg-indigo-600 hover:bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white'
+              }">
+                🎯 Od Zera
+              </button>
+              <button type="button" class="quiz-lesson-btn py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 font-bold text-xs transition" title="Przejdź od razu do Quizu i Luk dla tej lekcji">
+                ⚡ Quiz &amp; Luki
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('.start-lesson-btn').addEventListener('click', () => startLesson(lesson.num));
+        card.querySelector('.quiz-lesson-btn').addEventListener('click', () => {
+          document.getElementById('trainerScopeFilter').value = `LES:${lesson.num}`;
+          switchTab('trainer');
+          buildTrainerPool();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function startLesson(lessonNum) {
+      const meta = LESSONS_META.find(l => l.num === lessonNum) || LESSONS_META[0];
+      state.lesson.num = meta.num;
+      state.lesson.words = WORDLIST_120.slice(meta.startIdx, meta.endIdx);
+      state.lesson.stage = 1;
+      state.lesson.learnIdx = 0;
+
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+      document.getElementById('mainNavBar').classList.add('hidden');
+      document.getElementById('view-lesson').classList.remove('hidden');
+
+      document.getElementById('lessonHeaderTitle').textContent = `Lekcja ${meta.num}: ${meta.title}`;
+      enterLessonStage(1);
+    }
+
+    function enterLessonStage(stageNum) {
+      state.lesson.stage = stageNum;
+      document.querySelectorAll('.lesson-stage').forEach(s => s.classList.add('hidden'));
+
+      for (let i = 1; i <= 4; i++) {
+        const pill = document.getElementById(`stepPill-${i}`);
+        const label = document.getElementById(`stepLabel-${i}`);
+        if (i < stageNum) {
+          pill.className = 'h-2 rounded-full bg-emerald-500 transition-all';
+          label.className = 'text-emerald-600 dark:text-emerald-400';
+        } else if (i === stageNum) {
+          pill.className = 'h-2 rounded-full bg-indigo-600 transition-all';
+          label.className = 'text-indigo-600 dark:text-indigo-400 font-bold';
+        } else {
+          pill.className = 'h-2 rounded-full bg-slate-200 dark:bg-slate-800 transition-all';
+          label.className = 'text-slate-400';
+        }
+      }
+
+      if (stageNum === 1) {
+        document.getElementById('lessonStageIndicator').textContent = 'Krok 1 z 4: Poznaj';
+        document.getElementById('stage-learn').classList.remove('hidden');
+        renderLessonLearnCard();
+      } else if (stageNum === 2) {
+        document.getElementById('lessonStageIndicator').textContent = 'Krok 2 z 4: Quiz ABCD';
+        document.getElementById('stage-recognize').classList.remove('hidden');
+        state.lesson.recogQueue = shuffle(
+          state.lesson.words.map((w, i) => ({ word: w, dir: i % 2 === 0 ? 'EN_PL' : 'PL_EN' }))
+        );
+        renderLessonRecogQuestion();
+      } else if (stageNum === 3) {
+        document.getElementById('lessonStageIndicator').textContent = 'Krok 3 z 4: Dopasuj';
+        document.getElementById('stage-match').classList.remove('hidden');
+        initLessonMatchStage(1);
+      } else if (stageNum === 4) {
+        document.getElementById('lessonStageIndicator').textContent = 'Krok 4 z 4: Uzupełnij luki';
+        document.getElementById('stage-recall').classList.remove('hidden');
+        state.lesson.recallQueue = shuffle([...state.lesson.words]);
+        renderLessonRecallQuestion();
+      } else if (stageNum === 5) {
+        document.getElementById('lessonStageIndicator').textContent = 'Ukończono! 🎉';
+        document.getElementById('stage-complete').classList.remove('hidden');
+        if (!appData.completedLessons.includes(state.lesson.num)) {
+          appData.completedLessons.push(state.lesson.num);
+        }
+        state.lesson.words.forEach(w => {
+          if (getWordBox(w.id) < 2) appData.boxes[w.id] = 2;
+        });
+        addXp(100);
+        document.getElementById('completeTitle').textContent = `Lekcja ${state.lesson.num} ukończona!`;
+        document.getElementById('completeNextLessonBtn').classList.toggle('hidden', state.lesson.num >= 12);
+      }
+    }
+
+    function renderLessonLearnCard() {
+      const w = state.lesson.words[state.lesson.learnIdx];
+      document.getElementById('learnSectionBadge').textContent = `${w.section} • #${w.id}`;
+      document.getElementById('learnCounter').textContent = `Nowe słowo ${state.lesson.learnIdx + 1} z 10`;
+      document.getElementById('learnEnWord').textContent = w.en;
+      document.getElementById('learnIpa').textContent = w.ipa;
+      document.getElementById('learnPlWord').textContent = w.pl;
+      document.getElementById('learnExampleSentence').textContent = w.gapSentence.replace('{blank}', w.en);
+      document.getElementById('learnTipText').textContent = w.tip;
+      document.getElementById('learnPrevBtn').disabled = state.lesson.learnIdx === 0;
+      document.getElementById('learnPrevBtn').classList.toggle('opacity-40', state.lesson.learnIdx === 0);
+      document.getElementById('learnNextBtn').textContent =
+        state.lesson.learnIdx === 9 ? 'Przejdź do KROKU 2: Quiz ABCD →' : 'Rozumiem, dalej →';
+      speakEnglish(w.en);
+    }
+
+    function renderLessonRecogQuestion() {
+      if (state.lesson.recogQueue.length === 0) {
+        enterLessonStage(3);
+        return;
+      }
+      state.lesson.recogAnswered = false;
+      const cur = state.lesson.recogQueue[0];
+      const target = cur.word;
+
+      document.getElementById('recogRemaining').textContent = `Pozostało: ${state.lesson.recogQueue.length}`;
+      document.getElementById('recogFeedback').classList.add('hidden');
+
+      if (cur.dir === 'EN_PL') {
+        document.getElementById('recogPromptLabel').textContent = 'Wybierz polskie znaczenie:';
+        document.getElementById('recogQuestion').textContent = target.en;
+        document.getElementById('recogIpa').textContent = target.ipa;
+        document.getElementById('recogIpa').classList.remove('hidden');
+        document.getElementById('recogSpeakBtn').classList.remove('hidden');
+        speakEnglish(target.en);
+      } else {
+        document.getElementById('recogPromptLabel').textContent = 'Wybierz angielski odpowiednik:';
+        document.getElementById('recogQuestion').textContent = target.pl;
+        document.getElementById('recogIpa').classList.add('hidden');
+        document.getElementById('recogSpeakBtn').classList.add('hidden');
+      }
+
+      const distractors = shuffle(WORDLIST_120.filter(x => x.id !== target.id && x.pl !== target.pl)).slice(0, 3);
+      const options = shuffle([target, ...distractors]);
+      const grid = document.getElementById('recogOptions');
+      grid.innerHTML = '';
+
+      options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recog-opt w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-indigo-500 transition flex items-center gap-3 font-bold text-sm';
+        btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-slate-200 dark:bg-slate-800 text-xs font-black flex items-center justify-center shrink-0">${idx + 1}</span><span>${cur.dir === 'EN_PL' ? opt.pl : opt.en}</span>`;
+        btn.addEventListener('click', () => {
+          if (state.lesson.recogAnswered) return;
+          state.lesson.recogAnswered = true;
+          const item = state.lesson.recogQueue.shift();
+          document.querySelectorAll('.recog-opt').forEach(b => (b.disabled = true));
+          const fb = document.getElementById('recogFeedback');
+          const fbText = document.getElementById('recogFeedbackText');
+          fb.classList.remove('hidden');
+
+          if (opt.id === target.id) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-500/15', 'text-emerald-600', 'dark:text-emerald-300');
+            fbText.textContent = '✅ Dobrze!';
+            fbText.className = 'text-sm font-extrabold text-emerald-600 dark:text-emerald-400';
+          } else {
+            btn.classList.add('border-rose-500', 'bg-rose-500/15', 'animate-shake');
+            recordMistake(target.id);
+            state.lesson.recogQueue.push(item);
+            fbText.textContent = `❌ Poprawnie: ${target.en} = ${target.pl}`;
+            fbText.className = 'text-xs sm:text-sm font-extrabold text-rose-600 dark:text-rose-400';
+          }
+          speakEnglish(target.en);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function initLessonMatchStage(roundNum) {
+      state.lesson.matchRound = roundNum;
+      document.getElementById('lessonMatchRoundLabel').textContent = `Runda ${roundNum} z 2 (5 par)`;
+      const subset = state.lesson.words.slice((roundNum - 1) * 5, roundNum * 5);
+      const tiles = [];
+      subset.forEach(w => {
+        tiles.push({ pairId: w.id, lang: 'EN', text: w.en });
+        tiles.push({ pairId: w.id, lang: 'PL', text: w.pl });
+      });
+      state.lesson.matchCards = shuffle(tiles);
+      state.lesson.matchSelected = [];
+      state.lesson.matchMatchedIds = new Set();
+      state.lesson.matchLock = false;
+
+      const grid = document.getElementById('lessonMatchGrid');
+      grid.innerHTML = '';
+      state.lesson.matchCards.forEach((tile, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'min-h-[72px] p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 hover:border-indigo-500 transition flex flex-col items-center justify-center text-center';
+        btn.innerHTML = `<span class="text-[10px] font-black uppercase mb-0.5 ${tile.lang === 'EN' ? 'text-indigo-500' : 'text-violet-500'}">${tile.lang}</span><span class="font-bold text-xs sm:text-sm">${tile.text}</span>`;
+        btn.addEventListener('click', () => {
+          if (state.lesson.matchLock || state.lesson.matchMatchedIds.has(tile.pairId)) return;
+          if (state.lesson.matchSelected.some(s => s.idx === idx)) return;
+          btn.classList.add('border-indigo-500', 'bg-indigo-500/10');
+          if (tile.lang === 'EN') speakEnglish(tile.text);
+          state.lesson.matchSelected.push({ idx, tile, btn });
+
+          if (state.lesson.matchSelected.length === 2) {
+            const [a, b] = state.lesson.matchSelected;
+            if (a.tile.pairId === b.tile.pairId && a.tile.lang !== b.tile.lang) {
+              state.lesson.matchMatchedIds.add(a.tile.pairId);
+              [a.btn, b.btn].forEach(el => {
+                el.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+                el.classList.add('border-emerald-500', 'bg-emerald-500/15', 'opacity-45', 'pointer-events-none');
+              });
+              state.lesson.matchSelected = [];
+              if (state.lesson.matchMatchedIds.size === 5) {
+                setTimeout(() => (roundNum === 1 ? initLessonMatchStage(2) : enterLessonStage(4)), 380);
+              }
+            } else {
+              state.lesson.matchLock = true;
+              [a.btn, b.btn].forEach(el => el.classList.add('border-rose-500', 'bg-rose-500/15', 'animate-shake'));
+              setTimeout(() => {
+                [a.btn, b.btn].forEach(el => el.classList.remove('border-indigo-500', 'bg-indigo-500/10', 'border-rose-500', 'bg-rose-500/15', 'animate-shake'));
+                state.lesson.matchSelected = [];
+                state.lesson.matchLock = false;
+              }, 450);
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderLessonRecallQuestion() {
+      if (state.lesson.recallQueue.length === 0) {
+        enterLessonStage(5);
+        return;
+      }
+      const target = state.lesson.recallQueue[0];
+      state.lesson.recallHintCount = 1;
+      state.lesson.recallAnswered = false;
+
+      document.getElementById('recallRemaining').textContent = `Pozostało: ${state.lesson.recallQueue.length}`;
+      document.getElementById('recallSentenceBox').innerHTML = formatGapSentenceHtml(target.gapSentence, null);
+      document.getElementById('recallPlPrompt').textContent = target.pl;
+      document.getElementById('recallMaskSlots').textContent = buildWordSlots(target.en, 1);
+      document.getElementById('recallMnemonicHint').classList.add('hidden');
+
+      const input = document.getElementById('recallInput');
+      input.value = '';
+      input.disabled = false;
+      input.className = 'w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-500 focus:outline-none text-lg font-bold text-center transition';
+      input.focus();
+
+      document.getElementById('recallResultBox').classList.add('hidden');
+      document.getElementById('recallSubmitBtn').classList.remove('hidden');
+      document.getElementById('recallNextBtn').classList.add('hidden');
+    }
+
+    function checkLessonRecallAnswer(forceReveal = false) {
+      if (state.lesson.recallAnswered) return;
+      const target = state.lesson.recallQueue[0];
+      const input = document.getElementById('recallInput');
+      const userVal = normalizeAnswer(input.value);
+      const expected = normalizeAnswer(target.en);
+      const altExpected = expected.replace(/\bsb\b/g, 'somebody');
+
+      if (!forceReveal && userVal.length === 0) {
+        input.classList.add('animate-shake');
+        setTimeout(() => input.classList.remove('animate-shake'), 280);
+        return;
+      }
+
+      state.lesson.recallAnswered = true;
+      input.disabled = true;
+
+      const isCorrect = !forceReveal && (userVal === expected || userVal === altExpected);
+      document.getElementById('recallSentenceBox').innerHTML = formatGapSentenceHtml(target.gapSentence, target.en, isCorrect);
+
+      const box = document.getElementById('recallResultBox');
+      const title = document.getElementById('recallResultTitle');
+      box.classList.remove('hidden', 'bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300', 'bg-rose-500/15', 'text-rose-700', 'dark:text-rose-300');
+
+      if (isCorrect) {
+        state.lesson.recallQueue.shift();
+        input.classList.add('border-emerald-500', 'text-emerald-600');
+        box.classList.add('bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300');
+        title.textContent = '✅ Brawo! Zapisane!';
+        if (getWordBox(target.id) < 2) setWordBox(target.id, 2);
+      } else {
+        const failed = state.lesson.recallQueue.shift();
+        state.lesson.recallQueue.push(failed);
+        recordMistake(target.id);
+        input.classList.add('border-rose-500', 'text-rose-600');
+        box.classList.add('bg-rose-500/15', 'text-rose-700', 'dark:text-rose-300');
+        title.textContent = '👁️ Poprawna pisownia (wróci za chwilę):';
+      }
+
+      document.getElementById('recallCorrectWord').textContent = `${target.en} ${target.ipa}`;
+      speakEnglish(target.en);
+
+      document.getElementById('recallSubmitBtn').classList.add('hidden');
+      document.getElementById('recallNextBtn').classList.remove('hidden');
+    }
+
+    // ==================== TAB 3: FISZKI & PARY ====================
+    function getFmFilteredWords() {
+      const sec = document.getElementById('fmSectionFilter').value;
+      return sec === 'ALL' ? [...WORDLIST_120] : WORDLIST_120.filter(w => w.section === sec);
+    }
+
+    function initFlashMatchTab() {
+      state.fm.cards = getFmFilteredWords();
+      state.fm.idx = 0;
+      state.fm.flipped = false;
+      renderFlashcard();
+      if (state.fm.sub === 'MATCH') startFmMatchRound();
+    }
+
+    function renderFlashcard() {
+      const cards = state.fm.cards;
+      if (!cards.length) return;
+      const w = cards[state.fm.idx];
+
+      document.getElementById('fcCounter').textContent = `Karta ${state.fm.idx + 1} z ${cards.length}`;
+      document.getElementById('fcDirToggleBtn').textContent =
+        state.fm.dir === 'EN_PL' ? 'Kierunek: EN → PL' : 'Kierunek: PL → EN';
+
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.toggle('rotate-y-180', state.fm.flipped);
+
+      document.getElementById('fcFrontSection').textContent = `${w.section} • #${w.id}`;
+      const ipaEl = document.getElementById('fcFrontIpa');
+      const frontSpeak = document.getElementById('fcFrontSpeakBtn');
+
+      if (state.fm.dir === 'EN_PL') {
+        document.getElementById('fcFrontWord').textContent = w.en;
+        ipaEl.textContent = w.ipa;
+        ipaEl.classList.remove('hidden');
+        frontSpeak.classList.remove('hidden');
+        document.getElementById('fcBackWord').textContent = w.pl;
+        document.getElementById('fcBackSub').textContent = `${w.en} ${w.ipa}`;
+      } else {
+        document.getElementById('fcFrontWord').textContent = w.pl;
+        ipaEl.classList.add('hidden');
+        frontSpeak.classList.add('hidden');
+        document.getElementById('fcBackWord').textContent = w.en;
+        document.getElementById('fcBackSub').textContent = w.ipa;
+      }
+      document.getElementById('fcBackExample').textContent = `"${w.gapSentence.replace('{blank}', w.en)}"`;
+    }
+
+    function startFmMatchRound() {
+      clearInterval(state.fm.timerInterval);
+      const pool = shuffle(getFmFilteredWords()).slice(0, 6);
+      const tiles = [];
+      pool.forEach(w => {
+        tiles.push({ pairId: w.id, lang: 'EN', text: w.en });
+        tiles.push({ pairId: w.id, lang: 'PL', text: w.pl });
+      });
+
+      state.fm.matchCards = shuffle(tiles);
+      state.fm.matchSelected = [];
+      state.fm.matchMatchedIds = new Set();
+      state.fm.matchLock = false;
+      state.fm.startTime = performance.now();
+
+      document.getElementById('fmBestTimeText').textContent = appData.bestMatchTime
+        ? `${appData.bestMatchTime.toFixed(1)}s`
+        : '--';
+
+      state.fm.timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - state.fm.startTime) / 1000;
+        document.getElementById('fmTimerText').textContent = `${elapsed.toFixed(1)}s`;
+      }, 100);
+
+      const grid = document.getElementById('fmMatchGrid');
+      grid.innerHTML = '';
+      state.fm.matchCards.forEach((tile, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'min-h-[82px] p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 hover:border-indigo-500 transition flex flex-col items-center justify-center text-center';
+        btn.innerHTML = `<span class="text-[10px] font-black uppercase mb-0.5 ${tile.lang === 'EN' ? 'text-indigo-500' : 'text-violet-500'}">${tile.lang}</span><span class="font-bold text-xs sm:text-sm">${tile.text}</span>`;
+        btn.addEventListener('click', () => {
+          if (state.fm.matchLock || state.fm.matchMatchedIds.has(tile.pairId)) return;
+          if (state.fm.matchSelected.some(s => s.idx === idx)) return;
+          btn.classList.add('border-indigo-500', 'bg-indigo-500/10');
+          if (tile.lang === 'EN') speakEnglish(tile.text);
+          state.fm.matchSelected.push({ idx, tile, btn });
+
+          if (state.fm.matchSelected.length === 2) {
+            const [a, b] = state.fm.matchSelected;
+            if (a.tile.pairId === b.tile.pairId && a.tile.lang !== b.tile.lang) {
+              state.fm.matchMatchedIds.add(a.tile.pairId);
+              [a.btn, b.btn].forEach(el => {
+                el.classList.remove('border-indigo-500', 'bg-indigo-500/10');
+                el.classList.add('border-emerald-500', 'bg-emerald-500/15', 'opacity-45', 'pointer-events-none');
+              });
+              state.fm.matchSelected = [];
+              if (state.fm.matchMatchedIds.size === pool.length) {
+                clearInterval(state.fm.timerInterval);
+                const finalSec = (performance.now() - state.fm.startTime) / 1000;
+                if (!appData.bestMatchTime || finalSec < appData.bestMatchTime) {
+                  appData.bestMatchTime = finalSec;
+                  document.getElementById('fmBestTimeText').textContent = `${finalSec.toFixed(1)}s`;
+                }
+                addXp(30);
+                showToast(`Ukończono w ${finalSec.toFixed(1)}s! (+30 XP)`);
+              }
+            } else {
+              state.fm.matchLock = true;
+              [a.btn, b.btn].forEach(el => el.classList.add('border-rose-500', 'bg-rose-500/15', 'animate-shake'));
+              setTimeout(() => {
+                [a.btn, b.btn].forEach(el => el.classList.remove('border-indigo-500', 'bg-indigo-500/10', 'border-rose-500', 'bg-rose-500/15', 'animate-shake'));
+                state.fm.matchSelected = [];
+                state.fm.matchLock = false;
+              }, 450);
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // ==================== TAB 4: LISTA 120 & BŁĘDY ====================
+    function renderDictionary() {
+      const query = document.getElementById('dictSearchInput').value.toLowerCase().trim();
+      const secFilter = document.getElementById('dictSectionFilter').value;
+      const boxFilter = document.getElementById('dictBoxFilter').value;
+
+      const filtered = WORDLIST_120.filter(w => {
+        const matchSec = secFilter === 'ALL' || w.section === secFilter;
+        const b = getWordBox(w.id);
+        const hasMistake = (appData.mistakes[w.id] || 0) > 0;
+        let matchBox = true;
+        if (boxFilter === 'MISTAKES') matchBox = hasMistake;
+        else if (boxFilter === '0') matchBox = b === 0;
+        else if (boxFilter === '1-3') matchBox = b >= 1 && b <= 3;
+        else if (boxFilter === '4-5') matchBox = b >= 4;
+
+        const matchText =
+          !query ||
+          w.en.toLowerCase().includes(query) ||
+          w.pl.toLowerCase().includes(query) ||
+          w.ipa.toLowerCase().includes(query) ||
+          w.gapSentence.toLowerCase().includes(query);
+
+        return matchSec && matchBox && matchText;
+      });
+
+      const container = document.getElementById('dictListContainer');
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-10 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-slate-500 text-sm">Brak słówek spełniających wybrane kryteria.</div>`;
+        return;
+      }
+
+      filtered.forEach(w => {
+        const box = getWordBox(w.id);
+        const mistakes = appData.mistakes[w.id] || 0;
+        const lessonNum = Math.ceil(w.id / 10);
+
+        const boxBadge =
+          box === 0
+            ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">Nowe (0)</span>`
+            : box >= 4
+            ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Opanowane (${box}/5)</span>`
+            : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">W trakcie (${box}/5)</span>`;
+
+        const item = document.createElement('div');
+        item.className = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-indigo-500/40 transition';
+
+        item.innerHTML = `
+          <div class="flex items-start gap-3 min-w-0">
+            <button type="button" class="dict-speak-btn mt-0.5 p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 shrink-0 transition" title="Wymowa">
+              🔊
+            </button>
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="text-xs font-mono text-slate-400">#${w.id}</span>
+                <span class="font-extrabold text-base text-slate-900 dark:text-white">${w.en}</span>
+                <span class="font-mono text-xs text-indigo-600 dark:text-indigo-400">${w.ipa}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 font-semibold">${w.section} • L${lessonNum}</span>
+                ${mistakes > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold">⚠️ Błędy: ${mistakes}</span>` : ''}
+              </div>
+              <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">${w.pl}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 italic">"${w.gapSentence.replace('{blank}', w.en)}"</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 shrink-0">
+            <button type="button" class="dict-cycle-box-btn transition" title="Kliknij, aby zmienić poziom opanowania">
+              ${boxBadge}
+            </button>
+          </div>
+        `;
+
+        item.querySelector('.dict-speak-btn').addEventListener('click', () => speakEnglish(w.en, true));
+        item.querySelector('.dict-cycle-box-btn').addEventListener('click', () => {
+          const nextBox = box >= 5 ? 0 : box + 1;
+          setWordBox(w.id, nextBox);
+          if (nextBox >= 4) delete appData.mistakes[w.id];
+          saveProgress();
+          renderDictionary();
+        });
+
+        container.appendChild(item);
+      });
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      updateHeaderStats();
+      buildTrainerPool();
+
+      // Theme & Auto Audio
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(KEY_THEME, isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+      document.getElementById('autoAudioToggleBtn').addEventListener('click', () => {
+        appData.autoAudio = !appData.autoAudio;
+        saveProgress();
+        showToast(appData.autoAudio ? 'Automatyczna wymowa: WŁĄCZONA' : 'Automatyczna wymowa: WYŁĄCZONA');
+      });
+
+      // Top Navigation
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Trainer Submodes (MIX / QUIZ / GAP)
+      document.querySelectorAll('.trainer-submode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.trainer.submode = btn.dataset.submode;
+          document.querySelectorAll('.trainer-submode-btn').forEach(b => {
+            const active = b.dataset.submode === state.trainer.submode;
+            b.className = active
+              ? 'trainer-submode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-extrabold transition bg-indigo-600 text-white shadow-sm'
+              : 'trainer-submode-btn py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+          });
+          buildTrainerPool();
+        });
+      });
+
+      document.getElementById('trainerScopeFilter').addEventListener('change', buildTrainerPool);
+      document.getElementById('trainerStyleFilter').addEventListener('change', renderNextTrainerItem);
+      document.getElementById('trainerRestartBtn').addEventListener('click', () => {
+        buildTrainerPool();
+        showToast('Wylosowano nową kolejność słówek!');
+      });
+      document.getElementById('trainerResetFilterBtn').addEventListener('click', () => {
+        document.getElementById('trainerScopeFilter').value = 'ALL';
+        buildTrainerPool();
+      });
+
+      document.getElementById('tQuizSpeakBtn').addEventListener('click', () => {
+        if (state.trainer.current) speakEnglish(state.trainer.current.word.en, true);
+      });
+      document.getElementById('trainerNextBtn').addEventListener('click', renderNextTrainerItem);
+
+      // Fill-in-the-Blank Form & Hints
+      document.getElementById('tGapForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (state.trainer.answered) {
+          renderNextTrainerItem();
+        } else {
+          checkTrainerGapAnswer(false);
+        }
+      });
+      document.getElementById('tGapRevealLetterBtn').addEventListener('click', () => {
+        if (!state.trainer.current) return;
+        const w = state.trainer.current.word;
+        state.trainer.gapHintCount++;
+        document.getElementById('tGapLetterSlots').textContent = buildWordSlots(w.en, state.trainer.gapHintCount);
+        document.getElementById('tGapMemoryTip').classList.remove('hidden');
+        document.getElementById('tGapInput').focus();
+      });
+      document.getElementById('tGapShowIpaBtn').addEventListener('click', () => {
+        if (!state.trainer.current) return;
+        const w = state.trainer.current.word;
+        document.getElementById('tGapIpaHint').classList.remove('hidden');
+        speakEnglish(w.en, true);
+        document.getElementById('tGapInput').focus();
+      });
+      document.getElementById('tGapGiveUpBtn').addEventListener('click', () => checkTrainerGapAnswer(true));
+
+      // Od Zera Lesson Controls
+      document.getElementById('learnSpeakBtn').addEventListener('click', () => {
+        speakEnglish(state.lesson.words[state.lesson.learnIdx].en, true);
+      });
+      document.getElementById('learnPrevBtn').addEventListener('click', () => {
+        if (state.lesson.learnIdx > 0) {
+          state.lesson.learnIdx--;
+          renderLessonLearnCard();
+        }
+      });
+      document.getElementById('learnNextBtn').addEventListener('click', () => {
+        if (state.lesson.learnIdx < 9) {
+          state.lesson.learnIdx++;
+          renderLessonLearnCard();
+        } else {
+          enterLessonStage(2);
+        }
+      });
+      document.getElementById('recogSpeakBtn').addEventListener('click', () => {
+        if (state.lesson.recogQueue[0]) speakEnglish(state.lesson.recogQueue[0].word.en, true);
+      });
+      document.getElementById('recogNextBtn').addEventListener('click', renderLessonRecogQuestion);
+
+      document.getElementById('recallForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (state.lesson.recallAnswered) {
+          renderLessonRecallQuestion();
+        } else {
+          checkLessonRecallAnswer(false);
+        }
+      });
+      document.getElementById('recallHintLetterBtn').addEventListener('click', () => {
+        const target = state.lesson.recallQueue[0];
+        if (!target) return;
+        state.lesson.recallHintCount++;
+        document.getElementById('recallMaskSlots').textContent = buildWordSlots(target.en, state.lesson.recallHintCount);
+        const tipEl = document.getElementById('recallMnemonicHint');
+        tipEl.textContent = `💡 ${target.tip}`;
+        tipEl.classList.remove('hidden');
+        document.getElementById('recallInput').focus();
+      });
+      document.getElementById('recallSkipShowBtn').addEventListener('click', () => checkLessonRecallAnswer(true));
+      document.getElementById('recallNextBtn').addEventListener('click', renderLessonRecallQuestion);
+      document.getElementById('recallSpeakBtn').addEventListener('click', () => {
+        if (state.lesson.recallQueue[0]) speakEnglish(state.lesson.recallQueue[0].en, true);
+      });
+
+      document.getElementById('exitLessonBtn').addEventListener('click', () => switchTab('roadmap'));
+      document.getElementById('completeBackRoadmapBtn').addEventListener('click', () => switchTab('roadmap'));
+      document.getElementById('completeNextLessonBtn').addEventListener('click', () => {
+        if (state.lesson.num < 12) startLesson(state.lesson.num + 1);
+      });
+
+      // Flashcards & Match Controls
+      document.querySelectorAll('.fm-sub-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fm.sub = btn.dataset.fm;
+          document.querySelectorAll('.fm-sub-btn').forEach(b => {
+            const active = b.dataset.fm === state.fm.sub;
+            b.className = active
+              ? 'fm-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white transition'
+              : 'fm-sub-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 transition';
+          });
+          document.getElementById('fmFlashContainer').classList.toggle('hidden', state.fm.sub !== 'FLASH');
+          document.getElementById('fmMatchContainer').classList.toggle('hidden', state.fm.sub !== 'MATCH');
+          if (state.fm.sub === 'MATCH') startFmMatchRound();
+        });
+      });
+
+      document.getElementById('fmSectionFilter').addEventListener('change', initFlashMatchTab);
+      document.getElementById('fmShuffleBtn').addEventListener('click', () => {
+        state.fm.cards = shuffle(state.fm.cards);
+        state.fm.idx = 0;
+        state.fm.flipped = false;
+        renderFlashcard();
+        if (state.fm.sub === 'MATCH') startFmMatchRound();
+      });
+
+      document.getElementById('flashcardWrapper').addEventListener('click', e => {
+        if (e.target.closest('button')) return;
+        state.fm.flipped = !state.fm.flipped;
+        renderFlashcard();
+      });
+      document.getElementById('fcDirToggleBtn').addEventListener('click', () => {
+        state.fm.dir = state.fm.dir === 'EN_PL' ? 'PL_EN' : 'EN_PL';
+        state.fm.flipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcFrontSpeakBtn').addEventListener('click', () => {
+        speakEnglish(state.fm.cards[state.fm.idx].en, true);
+      });
+      document.getElementById('fcBackSpeakBtn').addEventListener('click', () => {
+        speakEnglish(state.fm.cards[state.fm.idx].en, true);
+      });
+      document.getElementById('fcPrevBtn').addEventListener('click', () => {
+        state.fm.idx = (state.fm.idx - 1 + state.fm.cards.length) % state.fm.cards.length;
+        state.fm.flipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcNextBtn').addEventListener('click', () => {
+        state.fm.idx = (state.fm.idx + 1) % state.fm.cards.length;
+        state.fm.flipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcHardBtn').addEventListener('click', () => {
+        const w = state.fm.cards[state.fm.idx];
+        recordMistake(w.id);
+        showToast(`Oznaczono do powtórki: ${w.en}`);
+        state.fm.idx = (state.fm.idx + 1) % state.fm.cards.length;
+        state.fm.flipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fcKnowBtn').addEventListener('click', () => {
+        const w = state.fm.cards[state.fm.idx];
+        setWordBox(w.id, Math.min(5, Math.max(2, getWordBox(w.id) + 1)));
+        addXp(5);
+        showToast(`Opanowano: ${w.en} (+5 XP)`);
+        state.fm.idx = (state.fm.idx + 1) % state.fm.cards.length;
+        state.fm.flipped = false;
+        renderFlashcard();
+      });
+      document.getElementById('fmNewRoundBtn').addEventListener('click', startFmMatchRound);
+
+      // Dictionary & Mistakes Quick Launch
+      document.getElementById('dictSearchInput').addEventListener('input', renderDictionary);
+      document.getElementById('dictSectionFilter').addEventListener('change', renderDictionary);
+      document.getElementById('dictBoxFilter').addEventListener('change', renderDictionary);
+      document.getElementById('practiceMistakesQuickBtn').addEventListener('click', () => {
+        document.getElementById('trainerScopeFilter').value = 'MISTAKES';
+        switchTab('trainer');
+        buildTrainerPool();
+      });
+
+      // Reset Modal
+      document.getElementById('openResetBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        appData = {
+          boxes: {},
+          mistakes: {},
+          completedLessons: [],
+          xp: 0,
+          streak: 0,
+          bestMatchTime: null,
+          autoAudio: appData.autoAudio,
+        };
+        saveProgress();
+        document.getElementById('resetModal').classList.add('hidden');
+        showToast('Zresetowano cały postęp!');
+        switchTab('trainer');
+        buildTrainerPool();
+      });
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', e => {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+        // Trainer shortcuts
+        if (state.activeTab === 'trainer' && state.trainer.current) {
+          if (state.trainer.current.step === 'QUIZ' && !state.trainer.answered) {
+            if (['1', '2', '3', '4'].includes(e.key)) {
+              const opts = document.querySelectorAll('.t-quiz-opt');
+              const idx = parseInt(e.key, 10) - 1;
+              if (opts[idx]) opts[idx].click();
+            }
+          } else if (state.trainer.answered && (e.code === 'Space' || e.code === 'Enter')) {
+            e.preventDefault();
+            renderNextTrainerItem();
+          }
+        }
+
+        // Flashcards shortcuts
+        if (state.activeTab === 'flashmatch' && state.fm.sub === 'FLASH') {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            state.fm.flipped = !state.fm.flipped;
+            renderFlashcard();
+          } else if (e.code === 'ArrowRight') {
+            document.getElementById('fcNextBtn').click();
+          } else if (e.code === 'ArrowLeft') {
+            document.getElementById('fcPrevBtn').click();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
